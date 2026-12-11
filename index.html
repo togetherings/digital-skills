@@ -5,10 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faya Digital Skills</title>
   <link rel="stylesheet" href="devices/phone.css">
+  <link rel="stylesheet" href="practice/pointer-practice.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body data-screen="learn">
-  <main class="layout">
+  <main class="layout" id="lessons">
     <div class="panel">
       <!-- Learn: one short page at a time, with the phone beside it to try things on. -->
       <section id="learn" hidden>
@@ -67,6 +68,47 @@
     </div>
     <div class="phone-box" id="phone-box"><div id="phone"></div></div>
   </main>
+
+  <!-- Mouse and touchpad practice: a package of its own (config practice: "pointer"). -->
+  <main class="practice" id="practice" hidden>
+    <section id="pp-ask" hidden>
+      <h1 id="pp-ask-title" tabindex="-1" data-t="pp.ask_title">What do you use to point and click?</h1>
+      <p data-t="pp.ask_about">A computer has a mouse, and a laptop has a touchpad. The practice explains each level for yours.</p>
+      <div class="pp-choices">
+        <button type="button" id="pp-use-mouse"><strong data-t="pp.device_mouse">A mouse</strong><span data-t="pp.device_mouse_about">It moves on the table, with buttons and a wheel.</span></button>
+        <button type="button" id="pp-use-touchpad"><strong data-t="pp.device_touchpad">A touchpad</strong><span data-t="pp.device_touchpad_about">The flat square on a laptop, under the keys.</span></button>
+        <button type="button" id="pp-use-both"><strong data-t="pp.device_both">Both</strong><span data-t="pp.device_both_about">Tips for a mouse and for a touchpad.</span></button>
+      </div>
+    </section>
+
+    <section id="pp-levels" hidden>
+      <h1 id="pp-levels-title" tabindex="-1" data-t="pp.levels_title">Mouse and touchpad practice</h1>
+      <p><span id="pp-you-use"></span> <button type="button" class="link" id="pp-change" data-t="pp.change">Change</button></p>
+      <ol class="pp-list" id="pp-list"></ol>
+    </section>
+
+    <section id="pp-play" hidden>
+      <div class="bar">
+        <h1 class="pp-level-name" id="pp-level-name" tabindex="-1"></h1>
+        <button type="button" class="quiet small" id="pp-stop" data-t="pp.stop">All levels</button>
+      </div>
+      <div class="pp-how" id="pp-how"></div>
+      <p class="pp-status"><strong id="pp-task"></strong> <span id="pp-count"></span> <span id="pp-misses"></span></p>
+      <p class="pp-said" id="pp-said" role="status"></p>
+      <div class="pp-arena-box"><div id="pp-arena"></div></div>
+    </section>
+
+    <section id="pp-done" hidden>
+      <p class="result" id="pp-result" role="status"></p>
+      <p id="pp-result-detail"></p>
+      <p id="pp-new-best" data-t="new_best" hidden>That's your best yet!</p>
+      <div class="buttons">
+        <button type="button" id="pp-next"></button>
+        <button type="button" class="quiet" id="pp-again" data-t="pp.again">Play again</button>
+        <button type="button" class="quiet" id="pp-all" data-t="pp.stop">All levels</button>
+      </div>
+    </section>
+  </main>
   <!-- edugame-config.js and edugame.js are made by "edugame build"; keep these two lines. -->
   <script src="edugame-config.js"></script>
   <script src="edugame.js"></script>
@@ -76,7 +118,9 @@
   <script src="devices/apps/browser.js"></script>
   <script src="devices/apps/settings.js"></script>
   <script src="devices/apps/pay.js"></script>
+  <script src="practice/pointer-practice.js"></script>
   <script src="lessons.js"></script>
+  <script src="practice/practice.js"></script>
   <script src="game.js"></script>
 </body>
 </html>

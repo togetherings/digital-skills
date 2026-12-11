@@ -58,3 +58,26 @@ body[data-screen=done] .buttons { justify-content: center; }
 .why:empty { display: none; }
 .marks { font-size: 1.1rem; letter-spacing: .15rem; min-height: 1.2rem; margin: .3rem 0; }
 .result { font-size: 1.8rem; font-weight: 700; margin: 2rem 0 .5rem; }
+
+/* Mouse and touchpad practice */
+.practice { max-width: 56rem; margin: 0 auto; padding: 1rem; }
+.practice h1 { font-size: 1.4rem; margin: .3rem 0 .6rem; }
+.practice h1:focus { outline: none; }
+.pp-choices { display: flex; flex-wrap: wrap; gap: .8rem; margin-top: 1rem; }
+.pp-choices button { display: flex; flex-direction: column; gap: .2rem; flex: 1 1 12rem; text-align: start; padding: .9rem 1rem; }
+.pp-choices button span { font-size: .95rem; }
+.pp-list { list-style: none; padding: 0; margin: 1rem 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: .6rem; }
+.pp-level { display: flex; flex-direction: column; gap: .15rem; width: 100%; text-align: start; background: var(--card); color: var(--text); border-color: var(--line); }
+.pp-level span { color: var(--muted); font-size: .9rem; }
+.pp-level-name { margin: 0; }
+.pp-how { font-size: 1rem; }
+.pp-how p { margin: .3rem 0; }
+.pp-status { display: flex; flex-wrap: wrap; gap: .8rem; margin: .4rem 0; }
+.pp-status span { color: var(--muted); }
+.pp-said { min-height: 1.5rem; margin: 0 0 .4rem; font-weight: 600; }
+.pp-said.good { color: var(--good-text); }
+.pp-said.bad { color: var(--bad-text); }
+.pp-arena-box { height: 26rem; height: calc(100vh - 16rem); min-height: 18rem; max-height: 34rem; }
+#pp-arena { width: 100%; height: 100%; }
+body[data-screen=pp-done] .practice { text-align: center; }
+body[data-screen=pp-done] .practice .buttons { justify-content: center; }
