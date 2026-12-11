@@ -2,7 +2,8 @@
   The lessons: what each one teaches (Learn pages), practises (Try) and checks (Check).
   Every word is in lang/*.json; here are only their keys, and how each task knows it's done.
 
-  A lesson: { id, group, next, learn: [word keys], demo(t): the phone while learning, try: [tasks], check: [tasks] }
+  A lesson: { id, group, next, device ("phone", or "desktop" for the computer), learn: [word keys],
+              demo(t): the device while learning, try: [tasks], check: [tasks] }
   A task:   { say: word key, scenario(t): a fresh phone (leave out to carry on from the task before),
               done(event, state): true when it's done, fail(event, state): a word key when it went wrong,
               hint(state): what "Show me" rings, ask: { right: "scam" or "safe", why: word key } for a question }
@@ -169,5 +170,166 @@
     ]
   };
 
-  window.DS_LESSONS = [FIRST_STEPS, SCAM];
+
+  // ------------------------------------------------------------------ Computers (devices/desktop.js)
+  // A hint can say how to use its target: { target, action: "double" | "right" | "drag" | "type", text, enter, by, to }.
+  // "Show me" rings the target; the play steps do the action.
+
+  function w(k) { return window.EduGame.t(k); }
+  function win(s, app) { return s.windows.filter(function (x) { return x.app === app; })[0] || null; }
+  function files(s) { return s.apps.files || null; }
+  function computer(t, extra) {
+    var f = {};
+    f.Documents = {};
+    f.Documents[t("ff.f_price")] = { type: "text", text: t("ff.price_text") };
+    f.Documents[t("ff.f_old")] = { type: "text", text: "" };
+    f.Documents[t("ff.f_notes")] = { type: "text", text: t("ff.notes_text") };
+    f.Pictures = {};
+    f.Pictures[t("ff.f_beach")] = { type: "image" };
+    f.Downloads = {};
+    f.Downloads["photo-0412"] = { type: "image" };
+    f.Downloads[t("ff.f_poster")] = { type: "image" };
+    f.Downloads[t("ff.f_exam")] = { type: "doc" };
+    var s = { time: "10:30", icons: ["files", "notes", "settings", "bin"], files: f,
+              bin: [{ name: t("ff.f_letter"), from: "Documents", item: { type: "text", text: t("ff.letter_text") } }] };
+    Object.keys(extra || {}).forEach(function (k) { s[k] = extra[k]; });
+    return s;
+  }
+  // Close whatever is in the way, one window at a time.
+  function closeAll(s) {
+    var open = s.windows[0];
+    if (!open) return null;
+    return open.min ? "task:" + open.app : "win:" + open.app + ":close";
+  }
+
+  var COMPUTER_FIRST_STEPS = {
+    id: "computer-first-steps", group: "computers", device: "desktop", next: "files-and-folders",
+    learn: ["cf.learn_1", "cf.learn_2", "cf.learn_3", "cf.learn_4", "cf.learn_5"],
+    demo: computer,
+    "try": [
+      { say: "cf.try_open", scenario: computer, done: function (e) { return e.type === "app.open" && e.app === "files" && e.from === "desktop"; },
+        hint: function () { return { target: "icon:files", action: "double" }; } },
+      { say: "cf.try_max", done: function (e) { return e.type === "window.max" && e.app === "files"; }, hint: function () { return "win:files:max"; } },
+      { say: "cf.try_restore", done: function (e) { return e.type === "window.restore" && e.app === "files"; }, hint: function () { return "win:files:restore"; } },
+      { say: "cf.try_min", done: function (e) { return e.type === "window.focus" && e.app === "files" && e.from === "taskbar"; },
+        hint: function (s) { var f = win(s, "files"); return f && f.min ? "task:files" : "win:files:min"; } },
+      { say: "cf.try_close", done: function (e) { return e.type === "window.close" && e.app === "files"; }, hint: function () { return "win:files:close"; } }
+    ],
+    check: [
+      { say: "cf.check_menu", scenario: computer, done: function (e) { return e.type === "app.open" && e.app === "notes" && e.from === "menu"; },
+        hint: function (s) { return s.menu ? "menu-app:notes" : "menu-button"; } },
+      { say: "cf.check_max", done: function (e) { return e.type === "window.max" && e.app === "notes"; }, hint: function () { return "win:notes:max"; } },
+      { say: "cf.check_restore", done: function (e) { return e.type === "window.restore" && e.app === "notes"; }, hint: function () { return "win:notes:restore"; } },
+      { say: "cf.check_move", done: function (e) { return e.type === "window.move" && e.app === "notes" && Math.abs(e.dx) + Math.abs(e.dy) >= 40; },
+        hint: function () { return { target: "win:notes:title", action: "drag", by: [140, 70] }; } },
+      { say: "cf.check_icon", done: function (e) { return e.type === "app.open" && e.app === "files" && e.from === "desktop"; },
+        hint: function () { return { target: "icon:files", action: "double" }; } },
+      { say: "cf.check_taskbar", done: function (e) { return e.type === "window.focus" && e.app === "notes" && e.from === "taskbar"; },
+        hint: function () { return "task:notes"; } },
+      { say: "cf.check_min", done: function (e) { return e.type === "window.min" && e.app === "notes"; },
+        hint: function (s) { return s.focus === "notes" ? "win:notes:min" : "task:notes"; } },
+      { say: "cf.check_background", done: function (e) { return e.type === "setting.change" && e.key === "background" && e.value === "green"; },
+        hint: function (s) {
+          var set = win(s, "settings");
+          if (set && !set.min) return "bg:green";
+          if (s.contextMenu === "desktop") return "ctx:background";
+          return { target: "desktop", action: "right", at: "corner" };
+        } },
+      { say: "cf.check_close", done: function (e, s) { return e.type === "window.close" && !s.windows.length; }, hint: closeAll }
+    ]
+  };
+
+  // Files and folders: the hints use the scenario's names, in the learner's language.
+  function inFiles(t) { return computer(t, { open: [{ app: "files" }] }); }
+  function go(place, then) {
+    return function (s) {
+      var f = files(s);
+      if (!f) return { target: "icon:files", action: "double" };
+      if (s.dialog) return "dialog:ok";
+      if (win(s, "files").min || s.focus !== "files") return "task:files";
+      if (f.place !== place) {
+        if (f.place === "" && place !== "@bin") return { target: "item:" + place, action: "double" };
+        return "place:" + (place || "Home");
+      }
+      return then(s, f);
+    };
+  }
+  function itemMenu(name, choice) {
+    return function (s) { return s.contextMenu === "item" || s.contextMenu === "bin-item" ? choice : { target: "item:" + name, action: "right" }; };
+  }
+  // Is there something at this path (names matched without capitals)?
+  function pathIn(tree, path) {
+    var n = tree, ps = path.split("/");
+    for (var i = 0; i < ps.length; i++) {
+      if (!n || n.type) return false;
+      var k = Object.keys(n).filter(function (x) { return x.toLowerCase() === ps[i].toLowerCase(); })[0];
+      if (k === undefined) return false;
+      n = n[k];
+    }
+    return true;
+  }
+
+  var FILES = {
+    id: "files-and-folders", group: "computers", device: "desktop",
+    learn: ["ff.learn_1", "ff.learn_2", "ff.learn_3", "ff.learn_4", "ff.learn_5"],
+    demo: inFiles,
+    "try": [
+      { say: "ff.try_documents", scenario: inFiles, done: function (e, s) { return files(s) && files(s).place === "Documents"; },
+        hint: function () { return { target: "item:Documents", action: "double" }; } },
+      { say: "ff.try_up", done: function (e, s) { return files(s) && files(s).place === ""; }, hint: function () { return "files-up"; } },
+      { say: "ff.try_pictures", done: function (e, s) { return files(s) && files(s).place === "Pictures"; }, hint: function () { return "place:Pictures"; } },
+      { say: "ff.try_open", done: function (e) { return e.type === "app.open" && e.app === "photos"; },
+        hint: function () { return { target: "item:" + w("ff.f_beach"), action: "double" }; } },
+      { say: "ff.try_close", done: function (e) { return e.type === "window.close" && e.app === "photos"; }, hint: function () { return "win:photos:close"; } }
+    ],
+    check: [
+      { say: "ff.check_downloads", scenario: inFiles, done: function (e, s) { return e.type === "files.open" && files(s).place === "Downloads"; },
+        hint: go("Downloads", function () { return null; }) },
+      { say: "ff.check_rename", done: function (e, s) { return pathIn(s.files, "Downloads/" + w("ff.market")); },
+        hint: go("Downloads", function (s, f) {
+          if (f.renaming) return { target: "rename", action: "type", text: w("ff.market"), enter: true };
+          return itemMenu("photo-0412", "ctx:rename")(s);
+        }) },
+      { say: "ff.check_move", done: function (e, s) { return pathIn(s.files, "Pictures/" + w("ff.f_poster")); },
+        hint: function (s) {
+          var f = files(s);
+          if (f && f.clipboard === "cut") {
+            if (f.place !== "Pictures") return "place:Pictures";
+            return s.contextMenu === "folder" ? "ctx:paste" : { target: "files-main", action: "right", at: "corner" };
+          }
+          return go("Downloads", function (s2) { return itemMenu(w("ff.f_poster"), "ctx:cut")(s2); })(s);
+        } },
+      { say: "ff.check_folder", done: function (e, s) { return pathIn(s.files, "Documents/" + w("ff.shop")); },
+        hint: go("Documents", function (s, f) {
+          if (f.renaming) return { target: "rename", action: "type", text: w("ff.shop"), enter: true };
+          return "files-new-folder";
+        }) },
+      { say: "ff.check_into", done: function (e, s) { return pathIn(s.files, "Documents/" + w("ff.shop") + "/" + w("ff.f_price")); },
+        hint: go("Documents", function () { return { target: "item:" + w("ff.f_price"), action: "drag", to: "item:" + w("ff.shop") }; }) },
+      { say: "ff.check_delete", done: function (e) { return e.type === "file.delete" && e.path.split("/").pop() === w("ff.f_old"); },
+        hint: go("Documents", function (s) { return itemMenu(w("ff.f_old"), "ctx:to-bin")(s); }) },
+      { say: "ff.check_restore", done: function (e) { return e.type === "file.restore" && e.path.split("/").pop() === w("ff.f_letter"); },
+        hint: go("@bin", function (s) {
+          return s.contextMenu === "bin-item" ? "ctx:restore" : { target: "bin-item:" + w("ff.f_letter"), action: "right" };
+        }) },
+      { say: "ff.check_note", done: function (e, s) { return e.type === "note.save" && pathIn(s.files, "Documents/" + w("ff.shopping")); },
+        hint: function (s) {
+          var n = win(s, "notes"), a = s.apps.notes;
+          if (s.dialog && a && a.asking) return { target: "save-name", action: "type", text: w("ff.shopping"), enter: true };
+          if (!n) return s.menu ? "menu-app:notes" : "menu-button";
+          if (n.min || s.focus !== "notes") return "task:notes";
+          if (!a.length) return { target: "note-text", action: "type", text: w("ff.shopping_text") };
+          return "notes-save";
+        } },
+      { say: "ff.check_empty", done: function (e) { return e.type === "bin.empty"; },
+        hint: function (s) {
+          if (s.dialog) return "dialog:empty";
+          var f = win(s, "files");
+          if (f && (f.min || s.focus !== "files")) return "task:files";
+          return go("@bin", function () { return "files-empty-bin"; })(s);
+        } }
+    ]
+  };
+
+  window.DS_LESSONS = [FIRST_STEPS, SCAM, COMPUTER_FIRST_STEPS, FILES];
 })();

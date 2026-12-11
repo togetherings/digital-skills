@@ -1,18 +1,19 @@
 # Edugame Devices
 
-Pretend devices for lessons: for now a phone that works like most Android phones. Plain JavaScript and CSS, no
+Pretend devices for lessons: a phone that works like most Android phones, and a computer (a desktop or a laptop)
+that works like most computers. Plain JavaScript and CSS, no
 libraries, nothing loaded from other servers, so it works offline, in Kolibri's sandboxed frame, and on old
 phones. It lives in Faya Digital Skills for now, and will move to a repository of its own (`edugame-devices`) when a
 second game uses it. Nothing here knows about the lessons.
 
-Version 0.1.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
+Version 0.2.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
 
 ## Using it
 
 ```html
 <link rel="stylesheet" href="devices/phone.css">
 <div id="phone" style="width: 21rem; height: 40rem"></div>
-<script src="devices/icons.js"></script>
+<script src="devices/icons.js"></script>          <!-- first: icons, EdugameDevices.h, and the version -->
 <script src="devices/phone.js"></script>
 <script src="devices/apps/messages.js"></script>   <!-- the apps the lesson needs -->
 <script src="devices/apps/browser.js"></script>
@@ -115,3 +116,79 @@ The phone asks for its words through `opts.t(key, vars)`, keys starting `devices
 Brands are Faya ones or our own games' (never a real company, bank, or mobile money service), and the system is
 "Faya OS". It looks like Android in general, not like any one maker's phone. The buttons are the three-button
 navigation: a real phone's edge swipes would leave Kolibri.
+
+## The computer
+
+```html
+<link rel="stylesheet" href="devices/desktop.css">
+<div id="pc" style="width: 48rem; height: 30rem"></div>
+<script src="devices/icons.js"></script>
+<script src="devices/desktop.js"></script>
+<script src="devices/apps/desktop-files.js"></script>   <!-- Files and the Bin -->
+<script src="devices/apps/desktop-notes.js"></script>   <!-- Notes, Photos, Settings, and games to open -->
+```
+
+```js
+var pc = EdugameDevices.desktop(document.getElementById("pc"), { t: EduGame.t, scenario: { ... } });
+```
+
+It has the same methods as the phone (`on`, `off`, `state`, `reset`, `highlight`, `refresh`, `open`, `set`), and
+`fs()`, the pretend files. It looks like computers in general, not one maker's: icons on the desktop, a taskbar
+along the bottom with the app menu at its left, and windows with minimise, maximise (restore), and close at the
+top right; a window moves by its title bar. Any way of clicking works: a mouse, a touchpad, Enter on the keyboard,
+the menu key or Shift+F10 for a right-click, and on a touch screen a double tap to open and touch and hold for a
+right-click. Lay it out wider than tall; a window made while the computer is hidden gets its size once it shows.
+
+### Scenarios
+
+```js
+{
+  time: "10:30",
+  icons: ["files", "notes", "settings", "bin"],            // on the desktop
+  settings: { background: "blue", dark: false },         // background: blue, green or sunset
+  files: { Documents: { "Price list": { type: "text", text: "..." }, Shop: {} }, Pictures: {}, Downloads: {} },
+  bin: [{ name: "Letter", from: "Documents", item: { type: "text", text: "..." } }],
+  open: [{ app: "files", args: { place: "Documents" }, min: false, max: false }],
+  only: [...]                                            // the apps in the app menu (default: all)
+}
+```
+
+A file's type is `text` (Notes opens it), `image` (Photos), or `doc` (nothing here opens it). A folder is an object
+with no type. Names are what learners see, so a lesson writes them in the learner's language; `Documents`,
+`Pictures`, and `Downloads` keep these names inside, and Files shows them translated.
+
+### State and events
+
+`state()` is `{ menu, contextMenu, dialog, selected, focus, settings, windows: [{ app, min, max, x, y }], apps:
+{ files: { place, selected, renaming, clipboard, items }, notes: { path, length, text, dirty, asking } },
+files, bin }`. `contextMenu` says what the open right-click menu is for: `desktop`, `icon:<app>`, `item`,
+`folder`, or `bin-item`.
+
+| Event | Details |
+| --- | --- |
+| `app.open` `{app, from}` | `from`: `desktop`, `menu`, `taskbar`, `files`, `desktop-menu`, or `setup` |
+| `window.focus` `{app, from}`, `window.min`, `window.max`, `window.restore`, `window.move` `{dx, dy}`, `window.close` | windows; `from` is `taskbar`, `click`, `button`, or `title` |
+| `menu.open`, `menu.close`, `menu.context` `{for}`, `dialog.open`, `icon.select`, `setting.change` `{key, value}` | the desktop |
+| `files.open` `{place}`, `files.select`, `files.cut`, `files.copy` | Files |
+| `folder.create`, `file.rename` `{from, to, name}`, `file.move` `{from, to}`, `file.copy`, `file.delete` `{path}`, `file.restore`, `file.save`, `bin.delete`, `bin.empty` | the pretend files |
+| `note.type`, `note.save` `{path}` | Notes |
+
+### Targets
+
+`desktop`, `icon:<app>`, `menu-button`, `menu-app:<app>`, `task:<app>`, `win:<app>:title`, `win:<app>:min`,
+`win:<app>:max`, `win:<app>:restore`, `win:<app>:close`, `ctx:<choice>` (`open`, `cut`, `copy`, `rename`,
+`to-bin`, `paste`, `new-folder`, `restore`, `delete-forever`, `background`, `files`), `dialog:<button>` (`ok`,
+`cancel`, `save`, `empty`, `delete`, `dont-save`), `files-back`, `files-up`, `files-path`, `files-main`,
+`files-new-folder`, `files-empty-bin`, `place:<Home|Documents|Pictures|Downloads|@bin>`, `item:<name>`,
+`bin-item:<name>`, `rename`, `note-text`, `notes-new`, `notes-save`, `save-name`, `bg:<colour>`, `toggle:dark`.
+A lesson's hint can say what to do with its target too: `{ target, action: "double" | "right" | "type" | "drag",
+text, enter, to, by }`; the ring goes round the target.
+
+### Apps
+
+`files` (with `bin`, which opens Files at the Bin), `notes`, `photos`, `settings`, and the games `plenty-heaps` and
+`bobo-na-mi`. Another game adds its own with `EdugameDevices.registerDesktopApp({ id, name, icon, color, width,
+height, open(ctx, args) })`; `ctx` has `t`, `h`, `icon`, `bindItem` (clicks, double-clicks, and right-clicks done
+any way), `fs`, `settings()`, `set`, `emit`, `render`, `open`, `menu(x, y, for, items)`, `dialog({ text, field,
+buttons })`, `say`, and `closeMe`. `open` returns `{ el, title(), show(args), redraw(), close(), state() }`;
+`close()` returning false keeps the window (Notes asks about unsaved changes).

@@ -13,30 +13,12 @@
 (function () {
   "use strict";
   var D = window.EdugameDevices = window.EdugameDevices || {};
-  D.version = "0.1.0";
   var APPS = D.apps = D.apps || {};
 
   /** An app: { id, name (word key), icon, color, open(ctx, args) -> { el, back(), show(args), state() } }. */
   D.registerApp = function (app) { APPS[app.id] = app; };
 
-  /** A small helper for making elements: h("button", {class: "x", onclick: fn}, [children or text]). */
-  function h(tag, attrs, kids) {
-    var el = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      var v = attrs[k];
-      if (v === null || v === undefined || v === false) return;
-      if (k.slice(0, 2) === "on") el.addEventListener(k.slice(2), v);
-      else if (k === "html") el.innerHTML = v;
-      else if (k === "text") el.textContent = v;
-      else el.setAttribute(k, v === true ? "" : v);
-    });
-    (kids || []).forEach(function (c) {
-      if (c === null || c === undefined || c === false) return;
-      el.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
-    });
-    return el;
-  }
-  D.h = h;
+  var h = D.h;
 
   function copy(v) { return v === undefined ? v : JSON.parse(JSON.stringify(v)); }
 

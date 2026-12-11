@@ -20,6 +20,8 @@ watches for, like tapping a scam link.
 | Lesson | Group | What it teaches |
 | --- | --- | --- |
 | Phone first steps | Using a phone | Unlock with a PIN, open apps, all apps, Back, Home, Recent apps, the notification panel and quick settings, Settings |
+| Computer first steps | Using a computer | The desktop, double-clicking, the app menu, the taskbar, windows (minimise, maximise, restore, move, close), the mouse's buttons (middle click, and Ctrl+click), and the desktop's right-click menu |
+| Files and folders | Using a computer | Folders and places, Back and Up, new folders, renaming, moving (dragging, cut and paste), the Bin, and saving a note |
 | Mouse and touchpad practice | Using a computer | A game, not a lesson: point, click, double-click, right-click, drag, scroll, middle-click (an extra), and all together |
 | Scam or not? | Staying safe | Signs of a scam in messages and web pages, deleting one without tapping its link, checking in the real app |
 
@@ -36,7 +38,7 @@ Mi), West African first names, phone numbers with 555 in them, and the kola (KL)
 
 ## The pretend phone: Edugame Devices
 
-`devices/` is the phone, written so other games can use it too (a calculator lesson, say): it knows nothing about
+`devices/` is the phone and the computer, written so other games can use them too (a calculator lesson, say): it knows nothing about
 these lessons. See [devices/README.md](devices/README.md). It will move to a repository of its own when a second
 game needs it.
 

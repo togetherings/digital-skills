@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Faya Digital Skills</title>
   <link rel="stylesheet" href="devices/phone.css">
+  <link rel="stylesheet" href="devices/desktop.css">
   <link rel="stylesheet" href="practice/pointer-practice.css">
   <link rel="stylesheet" href="style.css">
 </head>
@@ -17,7 +18,7 @@
         <h1 class="lesson-title" id="learn-title"></h1>
         <p class="muted small-text" id="learn-best"></p>
         <div class="learn-text" id="learn-text" tabindex="-1"></div>
-        <p class="muted small-text" data-t="learn_phone_note">Try it on the phone. Nothing you do there changes a real phone.</p>
+        <p class="muted small-text" id="learn-note"></p>
         <div class="buttons">
           <button type="button" class="quiet" id="learn-back" data-t="back">Back</button>
           <button type="button" id="learn-next" data-t="next_page">Next</button>
@@ -67,6 +68,7 @@
       </section>
     </div>
     <div class="phone-box" id="phone-box"><div id="phone"></div></div>
+    <div class="pc-box" id="pc-box" hidden><div id="pc"></div></div>
   </main>
 
   <!-- Mouse and touchpad practice: a package of its own (config practice: "pointer"). -->
@@ -118,6 +120,9 @@
   <script src="devices/apps/browser.js"></script>
   <script src="devices/apps/settings.js"></script>
   <script src="devices/apps/pay.js"></script>
+  <script src="devices/desktop.js"></script>
+  <script src="devices/apps/desktop-files.js"></script>
+  <script src="devices/apps/desktop-notes.js"></script>
   <script src="practice/pointer-practice.js"></script>
   <script src="lessons.js"></script>
   <script src="practice/practice.js"></script>

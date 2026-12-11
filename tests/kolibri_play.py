@@ -13,26 +13,66 @@ When the first visit passes a round, Kolibri puts its own "Resource completed" w
 the game: finish the round last, and read what you need before then.
 """
 
-# What a learner who knows the lesson taps next: the task's own "Show me" target (read without pressing Show
-# me, so it still counts), or the right answer to a question. "over" once the task is done.
+# What a learner who knows the lesson does next: the task's own "Show me" hint (read without pressing Show me, so
+# it still counts), or the right answer to a question. A hint is a target, or { target, action, text, enter, by,
+# to, at } for what to do with it (devices/README.md). "over" once the task is done.
 NEXT = """(() => {
   var it = dsGame.item();
   if (!it || !document.getElementById('after').hidden) return 'over';
-  if (it.ask) return it.ask.right === 'scam' ? '#answer-scam' : '#answer-safe';
-  return '#phone [data-target="' + it.hint(dsGame.phone.state()) + '"]';
+  if (it.ask) return JSON.stringify({ sel: it.ask.right === 'scam' ? '#answer-scam' : '#answer-safe' });
+  var box = dsGame.lesson().device === 'desktop' ? '#pc' : '#phone';
+  var h = it.hint(dsGame.device().state());
+  if (typeof h === 'string') h = { target: h };
+  h.sel = box + ' [data-target="' + h.target + '"]';
+  if (h.to) h.to = box + ' [data-target="' + h.to + '"]';
+  return JSON.stringify(h);
 })()"""
 WORK = "!document.getElementById('work').hidden"
 DONE = "!document.getElementById('done').hidden"
 
 
+def act(game, h):
+    """Does what a hint says, as a learner would: a click, a double-click, a right-click, typing, or a drag."""
+    import json
+    h = json.loads(h)
+    target = game.frame.locator(h["sel"]).first
+    action = h.get("action")
+    if action == "double":
+        target.dblclick()
+    elif action == "right":
+        if h.get("at") == "corner":          # an empty part: near the bottom-right corner
+            box = target.bounding_box()
+            target.click(button="right", position={"x": box["width"] - 12, "y": box["height"] - 12})
+        else:
+            target.click(button="right")
+    elif action == "type":
+        target.click()
+        target.fill(h["text"])
+        if h.get("enter"):
+            target.press("Enter")
+    elif action == "drag":
+        a = target.bounding_box()
+        if h.get("to"):
+            b = game.frame.locator(h["to"]).first.bounding_box()
+            x, y = b["x"] + b["width"] / 2, b["y"] + b["height"] / 2
+        else:
+            x, y = a["x"] + a["width"] / 3 + h["by"][0], a["y"] + a["height"] / 2 + h["by"][1]
+        game.page.mouse.move(a["x"] + a["width"] / 3, a["y"] + a["height"] / 2)
+        game.page.mouse.down()
+        game.page.mouse.move(x, y, steps=10)
+        game.page.mouse.up()
+    else:
+        target.click()
+
+
 def do_task(game):
     """Does the task on screen the right way, and returns what the game said."""
     for _ in range(40):
-        target = game.js(NEXT)
-        if target == "over":
+        h = game.js(NEXT)
+        if h == "over":
             break
-        game.click(target)
-        game.page.wait_for_timeout(60)
+        act(game, h)
+        game.page.wait_for_timeout(80)
     else:
         game.check(False, "the task got done: %s" % game.text("#task"))
     return game.text("#feedback")

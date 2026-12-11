@@ -139,7 +139,7 @@ def check_themes(page, server_for, shots):
         bad = ["learn: %s" % b for b in game.js(CONTRAST)]
         bad += phone_views(game)
         shot(page, shots, "phone-%s" % theme)
-        game.js("dsGame.phone.set('dark', true)")
+        game.js("dsGame.device().set('dark', true)")
         bad += ["phone dark: %s" % b for b in game.js(CONTRAST)]
         game.tap("card:browser")
         bad += ["phone dark browser: %s" % b for b in game.js(CONTRAST)]
@@ -207,15 +207,15 @@ def gestures(page, server_for, shots):
     assert game.wait_for("document.querySelector('#phone .egd-pin-say').textContent === 'Wrong PIN. Try again.'", 5)
     shot(page, shots, "pin-wrong")
     page.keyboard.type("2580")
-    assert game.wait_for("dsGame.phone.state().view === 'home'", 5), "the PIN typed on the keyboard unlocks it"
+    assert game.wait_for("dsGame.device().state().view === 'home'", 5), "the PIN typed on the keyboard unlocks it"
     box = game.frame.locator("#phone .egd-status").bounding_box()
     page.mouse.move(box["x"] + 40, box["y"] + 5)
     page.mouse.down()
     page.mouse.move(box["x"] + 40, box["y"] + 200, steps=5)
     page.mouse.up()
-    assert game.wait_for("dsGame.phone.state().shade", 5), "swiping down opens the notification panel"
+    assert game.wait_for("dsGame.device().state().shade", 5), "swiping down opens the notification panel"
     game.tap("nav:back")
-    assert game.js("!dsGame.phone.state().shade"), "Back closes it"
+    assert game.js("!dsGame.device().state().shade"), "Back closes it"
 
 
 def show_me(page, server_for, shots):
@@ -259,7 +259,7 @@ def scam_lesson(page, server_for, shots):
     assert game.wait_for(AFTER, 5)
     assert game.text("#feedback") == "✗ Not quite.", game.text("#feedback")
     assert "trick" in game.text("#why"), game.text("#why")
-    assert game.js("dsGame.phone.state().app") == "browser", "the link opened its page"
+    assert game.js("dsGame.device().state().app") == "browser", "the link opened its page"
     shot(page, shots, "scam-link")
 
 
@@ -403,6 +403,165 @@ def practice_themes(page, server_for, shots):
         assert not bad, "%s theme: hard to read: %s" % (theme, ", ".join(bad))
 
 
+def computer_lesson(page, server_for, shots):
+    """Computer first steps the whole way: the Learn pages (with the window buttons drawn), Practise with its ring,
+    and the check, done the right way: right 100%."""
+    game = open_lesson(page, server_for, "computer-first-steps")
+    assert game.js("!document.getElementById('pc-box').hidden && document.getElementById('phone-box').hidden"), "the computer, not the phone"
+    assert game.text("#learn-note").startswith("Try it on the computer"), game.text("#learn-note")
+    pages = 0
+    while game.js(LEARN):
+        pages += 1
+        if pages == 4:
+            assert game.js("document.querySelectorAll('#learn-text .nav-icon').length") == 4, "the window buttons drawn"
+            shot(page, shots, "pc-learn-windows")
+        game.click("#learn-next")
+    assert pages == 5
+    game.wait_for(WORK)
+    assert game.js("document.querySelector('#pc .egd-glow') !== null"), "Practise shows the way with a ring"
+    shot(page, shots, "pc-try-ring")
+    while True:
+        said = kolibri_play.do_task(game)
+        assert said.startswith("✓"), "%s: %s" % (game.text("#task"), said)
+        if game.text("#go-on") == "Start the check":
+            break
+        game.click("#go-on")
+    game.click("#go-on")
+    game.wait_for(WORK)
+    n = 0
+    while not game.js(DONE):
+        n += 1
+        said = kolibri_play.do_task(game)
+        assert said == "✓ Well done!", "%s: %s" % (game.text("#task"), said)
+        if n == 8:
+            shot(page, shots, "pc-check-background")
+        game.click("#go-on")
+    assert "100%" in game.text("#result"), game.text("#result")
+    assert game.text("#next-name") == "Next lesson: Files and folders", game.text("#next-name")
+
+
+def files_lesson(page, server_for, shots):
+    """Files and folders: the check done right scores 100%; Practise opens a picture."""
+    game = open_lesson(page, server_for, "files-and-folders")
+    shot(page, shots, "files-learn")
+    kolibri_play.do_check(game)
+    game.wait_for(DONE)
+    assert "100%" in game.text("#result"), game.text("#result")
+    cmi, record = testing.saved(page, GAME.id)
+    assert record["files-and-folders"][0] == 100, record
+
+
+def files_by_hand(page, server_for, shots):
+    """The ways a learner might do it that the hints don't: keys (F2, Delete, Ctrl+X, Ctrl+V), dragging onto the Bin
+    and onto a folder in the places, and the mistakes the computer explains (a name that's taken, an empty name)."""
+    game = open_lesson(page, server_for, "files-and-folders")
+    pc = "#pc "
+    def tap(target, **kw):
+        game.click(pc + '[data-target="%s"]' % target) if not kw else game.frame.locator(pc + '[data-target="%s"]' % target).first.click(**kw)
+    game.frame.locator(pc + '[data-target="item:Documents"]').dblclick()
+    # F2: a name that's taken
+    tap("item:Price list")
+    page.keyboard.press("F2")
+    page.keyboard.type("Shop notes")
+    page.keyboard.press("Enter")
+    assert game.wait_for("document.querySelector('#pc .egd-pc-dialog-text') && document.querySelector('#pc .egd-pc-dialog-text').textContent.indexOf('already') >= 0", 3), "a taken name is explained"
+    shot(page, shots, "files-name-taken")
+    tap("dialog:ok")
+    # Delete key
+    tap("item:Old timetable")
+    page.keyboard.press("Delete")
+    assert game.js("dsGame.device().state().bin.length") == 2, "Delete moves it to the Bin"
+    # Ctrl+X, then Ctrl+V in Pictures
+    tap("item:Shop notes")
+    page.keyboard.press("Control+x")
+    tap("place:Pictures")
+    page.keyboard.press("Control+v")                # the place button keeps the keys in Files
+    assert game.js("'Shop notes' in dsGame.device().state().files.Pictures"), "Ctrl+X and Ctrl+V move it"
+    # Drag onto Downloads in the places
+    a = game.frame.locator(pc + '[data-target="item:Shop notes"]').bounding_box()
+    b = game.frame.locator(pc + '[data-target="place:Downloads"]').bounding_box()
+    page.mouse.move(a["x"] + 20, a["y"] + 20)
+    page.mouse.down()
+    page.mouse.move(b["x"] + 30, b["y"] + 10, steps=10)
+    page.mouse.up()
+    assert game.js("'Shop notes' in dsGame.device().state().files.Downloads"), "dragging onto a place moves it"
+    # Drag onto the Bin
+    tap("place:Downloads")
+    a = game.frame.locator(pc + '[data-target="item:Shop notes"]').bounding_box()
+    b = game.frame.locator(pc + '[data-target="place:@bin"]').bounding_box()
+    page.mouse.move(a["x"] + 20, a["y"] + 20)
+    page.mouse.down()
+    page.mouse.move(b["x"] + 30, b["y"] + 10, steps=10)
+    page.mouse.up()
+    assert game.js("dsGame.device().state().bin.length") == 3, "dragging onto the Bin deletes it: %s" % game.js("JSON.stringify([dsGame.device().state().bin, dsGame.device().state().apps.files])")
+    # New folder with no name
+    tap("files-new-folder")
+    page.keyboard.press("Control+a")
+    page.keyboard.press("Backspace")
+    page.keyboard.press("Enter")
+    assert game.wait_for("document.querySelector('#pc .egd-pc-dialog-text') && document.querySelector('#pc .egd-pc-dialog-text').textContent.indexOf('empty') >= 0", 3), "an empty name is explained"
+    tap("dialog:ok")
+    shot(page, shots, "files-by-hand")
+
+
+def computer_themes(page, server_for, shots):
+    """The computer's words stand out in both of its themes, on the page's light and dark themes: the desktop,
+    Files, a right-click menu, the app menu, and a dialog. In French, Home's folders have French names."""
+    for theme in ("light", "dark"):
+        game = open_lesson(page, server_for, "files-and-folders")
+        game.js("document.documentElement.setAttribute('data-theme', %r)" % theme)
+        bad = []
+        for pc_dark in (False, True):
+            game.js("dsGame.device().set('dark', %s)" % ("true" if pc_dark else "false"))
+            name = "%s page, %s computer" % (theme, "dark" if pc_dark else "light")
+            bad += ["%s, Files: %s" % (name, b) for b in game.js(CONTRAST)]
+            game.frame.locator('#pc [data-target="item:Documents"]').dblclick()
+            game.frame.locator('#pc [data-target="item:%s"]' % ("Shop notes" if pc_dark else "Price list")).click(button="right")
+            bad += ["%s, menu: %s" % (name, b) for b in game.js(CONTRAST)]
+            game.click('#pc [data-target="ctx:to-bin"]')
+            game.click('#pc [data-target="menu-button"]')
+            bad += ["%s, app menu: %s" % (name, b) for b in game.js(CONTRAST)]
+            game.click('#pc [data-target="menu-app:notes"]')
+            game.click('#pc [data-target="notes-save"]')
+            bad += ["%s, dialog: %s" % (name, b) for b in game.js(CONTRAST)]
+            shot(page, shots, "pc-%s" % name.replace(", ", "-").replace(" ", "-"))
+            game.click('#pc [data-target="dialog:cancel"]')
+            game.click('#pc [data-target="win:notes:close"]')
+            game.click('#pc [data-target="place:Home"]')
+        assert not bad, "hard to read: %s" % ", ".join(bad)
+    game = open_lesson(page, server_for, "files-and-folders", lang="fr")
+    names = game.frame.eval_on_selector_all("#pc .egd-files-name", "ns => ns.map(n => n.textContent)")
+    assert names == ["Documents", "Téléchargements", "Images"], names
+    assert game.text("#pc .egd-pc-title-text") == "Dossier personnel", game.text("#pc .egd-pc-title-text")
+
+
+def computer_touch(browser, server_for, shots):
+    """On a touch screen alone, a computer lesson says it's best with a mouse or touchpad; a double tap opens an
+    icon, and touch and hold is a right-click."""
+    context = browser.new_context(viewport={"width": 800, "height": 1000}, has_touch=True, is_mobile=True)
+    errors = testing.watch(context)
+    page = context.new_page()
+    try:
+        game = open_lesson(page, server_for, "files-and-folders")
+        assert "touch screen" in game.text("#learn-note"), game.text("#learn-note")
+        target = game.frame.locator('#pc [data-target="item:Documents"]')
+        target.tap()
+        page.wait_for_timeout(120)
+        target.tap()
+        assert game.wait_for("dsGame.device().state().apps.files.place === 'Documents'", 3), "a double tap opens a folder"
+        box = game.frame.locator('#pc [data-target="item:Price list"]').bounding_box()
+        session = context.new_cdp_session(page)
+        point = [{"x": box["x"] + box["width"] / 2, "y": box["y"] + box["height"] / 2}]
+        session.send("Input.dispatchTouchEvent", {"type": "touchStart", "touchPoints": point})
+        page.wait_for_timeout(800)
+        session.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
+        assert game.wait_for("dsGame.device().state().contextMenu === 'item'", 3), "touch and hold opens the menu"
+        shot(page, shots, "pc-touch")
+    finally:
+        context.close()
+    assert not errors, errors
+
+
 def check_menu(page, shots):
     """The website's menu: a card for each group of lessons."""
     import functools
@@ -424,6 +583,8 @@ def check_menu(page, shots):
         page.wait_for_selector(".eg-menu-card h2")
         cards = page.eval_on_selector_all(".eg-menu-card h2", "hs => hs.map(h => h.textContent)")
         assert cards[:3] == ["Using a phone", "Using a computer", "Staying safe"], cards
+        lessons = page.eval_on_selector_all(".eg-menu-card", "cs => cs.map(c => c.textContent)")
+        assert "Files and folders" in lessons[1] and "Computer first steps" in lessons[1], lessons[1]
         if shots:
             page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
     finally:
@@ -461,6 +622,11 @@ def main():
                 ("wrong", lambda: check_wrong(page, server_for)),
                 ("french", lambda: check_french(page, server_for, shots)),
                 ("phone-size", lambda: check_phone_size(page, server_for, shots)),
+                ("computer", lambda: computer_lesson(page, server_for, shots)),
+                ("files", lambda: files_lesson(page, server_for, shots)),
+                ("files-by-hand", lambda: files_by_hand(page, server_for, shots)),
+                ("computer-themes", lambda: computer_themes(page, server_for, shots)),
+                ("computer-touch", lambda: computer_touch(browser, server_for, shots)),
                 ("practice", lambda: practice_levels(page, server_for, shots)),
                 ("practice-mistakes", lambda: practice_mistakes(page, server_for, shots)),
                 ("practice-touch", lambda: practice_touch(browser, server_for, shots)),

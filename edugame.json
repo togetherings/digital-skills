@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.digital-skills",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "languages": [
     "en",
     "fr"
@@ -50,7 +50,9 @@
         "pointer-drag": "pp.level_drag",
         "pointer-scroll": "pp.level_scroll",
         "pointer-middle": "pp.level_middle",
-        "pointer-mixed": "pp.level_mixed"
+        "pointer-mixed": "pp.level_mixed",
+        "computer-first-steps": "lesson.computer-first-steps",
+        "files-and-folders": "lesson.files-and-folders"
       },
       "total": {
         "label": "all_lessons_board",
@@ -81,6 +83,28 @@
       "description": "lesson.mouse-practice.about",
       "config": {
         "practice": "pointer",
+        "menu": {
+          "group": "computers"
+        }
+      }
+    },
+    {
+      "id": "computer-first-steps",
+      "title": "lesson.computer-first-steps",
+      "description": "lesson.computer-first-steps.about",
+      "config": {
+        "lesson": "computer-first-steps",
+        "menu": {
+          "group": "computers"
+        }
+      }
+    },
+    {
+      "id": "files-and-folders",
+      "title": "lesson.files-and-folders",
+      "description": "lesson.files-and-folders.about",
+      "config": {
+        "lesson": "files-and-folders",
         "menu": {
           "group": "computers"
         }

@@ -1,0 +1,147 @@
+/*
+  Edugame Devices: the computer's look. It fills the element it's put in: give that a width and a height (wider
+  than tall works best). Sizes are in rem, so a game's text size option reaches it. Text 4.5:1 or more, things to
+  press 3:1 or more, in both themes.
+*/
+.egd-pc {
+  --pc-bg: #f6f7f9; --pc-surface: #ffffff; --pc-text: #1b1c1f; --pc-muted: #464a52; --pc-line: #8e929b;
+  --pc-accent: #0b57d0; --pc-on-accent: #ffffff; --pc-hover: #e3e8f2; --pc-select: #d3e3fd; --pc-title: #e9ecf1;
+  position: relative; box-sizing: border-box; display: flex; flex-direction: column; width: 100%; height: 100%;
+  overflow: hidden; border-radius: 0.6rem; border: 0.35rem solid #2a2b2e; background: #2a2b2e;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; font-size: 0.9rem; line-height: 1.35;
+  color: var(--pc-text); text-align: left; user-select: none; -webkit-user-select: none;
+}
+.egd-pc[data-dark] {
+  --pc-bg: #1b1c1f; --pc-surface: #24262a; --pc-text: #e4e2e6; --pc-muted: #c4c6cf; --pc-line: #8e9099;
+  --pc-accent: #a8c7fa; --pc-on-accent: #062e6f; --pc-hover: #33363c; --pc-select: #2f4a73; --pc-title: #2e3036;
+}
+.egd-pc *, .egd-pc *::before, .egd-pc *::after { box-sizing: border-box; }
+.egd-pc button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; cursor: default; text-align: inherit; }
+.egd-pc button:disabled { opacity: 0.45; }
+.egd-pc input, .egd-pc textarea { font: inherit; user-select: text; -webkit-user-select: text; }
+.egd-pc svg { display: block; width: 1.2rem; height: 1.2rem; flex: none; }
+.egd-pc h3, .egd-pc p { margin: 0; }
+.egd-pc :focus-visible { outline: 3px solid #ffb300; outline-offset: -2px; }
+.egd-pc .egd-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* The desktop and its icons */
+.egd-pc .egd-pc-area { position: relative; flex: 1; min-height: 0; overflow: hidden; background-color: #1d4e74; }
+.egd-pc .egd-pc-icons { position: absolute; top: 0.5rem; left: 0.5rem; display: flex; flex-direction: column; flex-wrap: wrap; gap: 0.4rem; max-height: calc(100% - 1rem); }
+.egd-pc .egd-pc-icon { display: flex; flex-direction: column; align-items: center; gap: 0.25rem; width: 5.2rem; padding: 0.4rem 0.2rem; border-radius: 0.4rem; border: 2px solid transparent; color: #fff; }
+.egd-pc .egd-pc-icon:hover { background: #ffffff26; }
+.egd-pc .egd-pc-icon.egd-selected { background: #0b3d91; border-color: #fff; }
+.egd-pc .egd-pc-icon-img { display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 2.6rem; border-radius: 0.6rem; color: #fff; }
+.egd-pc .egd-pc-icon-img svg { width: 1.6rem; height: 1.6rem; }
+.egd-pc .egd-pc-icon-name { font-size: 0.8rem; text-align: center; text-shadow: 0 1px 2px #000; overflow-wrap: anywhere; }
+.egd-pc .egd-pc-windows { position: absolute; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; }
+
+/* Windows */
+.egd-pc .egd-pc-win { position: absolute; display: flex; flex-direction: column; min-width: 14rem; pointer-events: auto;
+  background: var(--pc-bg); color: var(--pc-text); border: 1px solid #5b5e66; border-radius: 0.5rem; box-shadow: 0 6px 22px #0008; overflow: hidden; }
+.egd-pc .egd-pc-win[hidden] { display: none; }
+.egd-pc .egd-pc-win.egd-max { left: 0 !important; top: 0 !important; width: 100% !important; height: 100% !important; border-radius: 0; }
+.egd-pc .egd-pc-title { display: flex; align-items: center; gap: 0.4rem; flex: none; height: 2.2rem; padding-left: 0.6rem; background: var(--pc-title); touch-action: none; }
+.egd-pc .egd-focused .egd-pc-title { background: var(--pc-select); }
+.egd-pc .egd-pc-title-text { flex: 1; min-width: 0; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egd-pc .egd-pc-wbtn { display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 100%; }
+.egd-pc .egd-pc-wbtn:hover { background: var(--pc-hover); }
+.egd-pc .egd-pc-close:hover { background: #c42b1c; color: #fff; }
+.egd-pc .egd-pc-wbtn svg { width: 1rem; height: 1rem; }
+.egd-pc .egd-pc-body { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; }
+.egd-pc .egd-pc-body > * { flex: 1; min-height: 0; }
+
+/* The taskbar and the app menu */
+.egd-pc .egd-pc-taskbar { position: relative; display: flex; align-items: center; gap: 0.3rem; flex: none; height: 2.8rem; padding: 0 0.4rem; background: #15171a; color: #fff; }
+.egd-pc .egd-pc-start { display: flex; align-items: center; justify-content: center; width: 2.4rem; height: 2.2rem; border-radius: 0.4rem; color: #fff; }
+.egd-pc .egd-pc-start:hover, .egd-pc .egd-pc-start.egd-on { background: #3a3d42; }
+.egd-pc .egd-pc-tasks { display: flex; gap: 0.25rem; flex: 1; min-width: 0; overflow: hidden; }
+.egd-pc .egd-pc-task { display: flex; align-items: center; gap: 0.4rem; max-width: 11rem; height: 2.2rem; padding: 0 0.6rem; border-radius: 0.4rem; border-bottom: 3px solid transparent; color: #fff; }
+.egd-pc .egd-pc-task:hover { background: #3a3d42; }
+.egd-pc .egd-pc-task.egd-on { background: #3a3d42; border-bottom-color: #8ab4f8; }
+.egd-pc .egd-pc-task.egd-min { color: #c4c7cf; }
+.egd-pc .egd-pc-task-icon { display: flex; padding: 0.1rem; border-radius: 0.25rem; background: #fff; }
+.egd-pc .egd-pc-task-icon svg { width: 1rem; height: 1rem; }
+.egd-pc .egd-pc-task-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egd-pc .egd-pc-clock { padding: 0 0.4rem; font-size: 0.85rem; }
+.egd-pc .egd-pc-menu { position: absolute; left: 0.3rem; bottom: 3rem; z-index: 100; display: flex; flex-direction: column; width: 15rem; max-height: 22rem;
+  padding: 0.4rem; overflow-y: auto; border-radius: 0.6rem; background: var(--pc-surface); color: var(--pc-text); border: 1px solid #5b5e66; box-shadow: 0 6px 22px #0009; }
+.egd-pc .egd-pc-menu-title { padding: 0.3rem 0.5rem 0.5rem; font-weight: 700; }
+.egd-pc .egd-pc-menu-app { display: flex; align-items: center; gap: 0.6rem; padding: 0.45rem 0.5rem; border-radius: 0.4rem; }
+.egd-pc .egd-pc-menu-app:hover, .egd-pc .egd-pc-menu-app:focus-visible { background: var(--pc-hover); }
+.egd-pc .egd-pc-menu-icon { display: flex; align-items: center; justify-content: center; width: 1.8rem; height: 1.8rem; border-radius: 0.4rem; color: #fff; }
+.egd-pc .egd-pc-menu-icon svg { width: 1.1rem; height: 1.1rem; }
+
+/* Right-click menus and dialogs */
+.egd-pc .egd-pc-ctx { position: absolute; z-index: 200; display: flex; flex-direction: column; min-width: 10rem; padding: 0.3rem 0;
+  border-radius: 0.4rem; background: var(--pc-surface); color: var(--pc-text); border: 1px solid #5b5e66; box-shadow: 0 4px 14px #0007; }
+.egd-pc .egd-pc-ctx button { padding: 0.4rem 1rem; }
+.egd-pc .egd-pc-ctx button:hover:not(:disabled), .egd-pc .egd-pc-ctx button:focus-visible { background: var(--pc-accent); color: var(--pc-on-accent); outline: none; }
+.egd-pc .egd-pc-ctx hr { width: 100%; margin: 0.25rem 0; border: 0; border-top: 1px solid var(--pc-line); }
+.egd-pc .egd-pc-dialog-wrap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 300; display: flex; align-items: center; justify-content: center; padding: 1rem; background: #0007; }
+.egd-pc .egd-pc-dialog { width: 100%; max-width: 24rem; padding: 1rem; border-radius: 0.6rem; background: var(--pc-surface); color: var(--pc-text); box-shadow: 0 6px 22px #0009; }
+.egd-pc .egd-pc-dialog-text { font-size: 1rem; }
+.egd-pc .egd-pc-field { display: flex; flex-direction: column; gap: 0.25rem; margin-top: 0.7rem; }
+.egd-pc .egd-pc-input { padding: 0.4rem 0.5rem; border: 1px solid var(--pc-line); border-radius: 0.3rem; background: var(--pc-bg); color: var(--pc-text); }
+.egd-pc .egd-pc-error { margin-top: 0.4rem; color: #b3261e; font-weight: 600; }
+.egd-pc[data-dark] .egd-pc-error { color: #ffb4ab; }
+.egd-pc .egd-pc-dialog-buttons { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 0.4rem; margin-top: 1rem; }
+.egd-pc .egd-pc-dialog-buttons button { padding: 0.4rem 0.9rem; border-radius: 0.3rem; border: 1px solid var(--pc-line); }
+.egd-pc .egd-pc-dialog-buttons button.egd-main { background: var(--pc-accent); color: var(--pc-on-accent); border-color: var(--pc-accent); }
+
+/* Files */
+.egd-pc .egd-files { display: flex; flex-direction: column; }
+.egd-pc .egd-files-tools { display: flex; align-items: center; gap: 0.3rem; flex: none; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--pc-line); }
+.egd-pc .egd-tool { display: flex; align-items: center; justify-content: center; min-width: 2rem; height: 2rem; border-radius: 0.3rem; }
+.egd-pc .egd-tool:hover:not(:disabled) { background: var(--pc-hover); }
+.egd-pc .egd-tool-text { padding: 0 0.6rem; border: 1px solid var(--pc-line); }
+.egd-pc .egd-files-path { flex: 1; min-width: 0; padding: 0.3rem 0.6rem; border-radius: 0.3rem; background: var(--pc-surface); border: 1px solid var(--pc-line); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egd-pc .egd-files-split { display: flex; flex: 1; min-height: 0; }
+.egd-pc .egd-files-side { display: flex; flex-direction: column; flex: none; width: 9.5rem; padding: 0.3rem; border-right: 1px solid var(--pc-line); overflow-y: auto; }
+.egd-pc .egd-place { display: flex; align-items: center; gap: 0.5rem; padding: 0.4rem 0.5rem; border-radius: 0.3rem; }
+.egd-pc .egd-place:hover { background: var(--pc-hover); }
+.egd-pc .egd-place.egd-on { background: var(--pc-select); font-weight: 600; }
+.egd-pc .egd-place svg { width: 1.05rem; height: 1.05rem; }
+.egd-pc .egd-files-main { flex: 1; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(6.4rem, 1fr)); align-content: start; gap: 0.3rem; padding: 0.4rem; overflow-y: auto; background: var(--pc-surface); }
+.egd-pc .egd-files-item { display: flex; flex-direction: column; align-items: center; gap: 0.2rem; padding: 0.4rem 0.2rem; border-radius: 0.3rem; border: 2px solid transparent; text-align: center; }
+.egd-pc .egd-files-item:hover { background: var(--pc-hover); }
+.egd-pc .egd-files-item.egd-selected { background: var(--pc-select); border-color: var(--pc-accent); }
+.egd-pc .egd-files-item.egd-cut { opacity: 0.55; }
+.egd-pc .egd-files-icon svg { width: 2.2rem; height: 2.2rem; }
+.egd-pc .egd-type-folder { color: #c98a2b; }
+.egd-pc .egd-type-image { color: #a1421f; }
+.egd-pc .egd-type-text, .egd-pc .egd-type-doc { color: #3949ab; }
+.egd-pc[data-dark] .egd-type-text, .egd-pc[data-dark] .egd-type-doc { color: #a8b4ff; }
+.egd-pc[data-dark] .egd-type-image { color: #ff9f7a; }
+.egd-pc .egd-files-name { max-width: 100%; font-size: 0.82rem; overflow-wrap: anywhere; }
+.egd-pc .egd-files-from { font-size: 0.72rem; color: var(--pc-muted); }
+.egd-pc .egd-files-rename { width: 100%; padding: 0.15rem 0.3rem; font-size: 0.82rem; border: 1px solid var(--pc-accent); border-radius: 0.2rem; background: var(--pc-bg); color: var(--pc-text); }
+.egd-pc .egd-files-empty { grid-column: 1 / -1; padding: 1.5rem; color: var(--pc-muted); text-align: center; }
+.egd-pc .egd-drop-over { outline: 3px dashed var(--pc-accent); outline-offset: -3px; background: var(--pc-select); }
+.egd-files-ghost { position: fixed; z-index: 1000; display: flex; align-items: center; gap: 0.3rem; padding: 0.2rem 0.5rem; border-radius: 0.3rem;
+  background: #0b57d0; color: #fff; font: 0.85rem system-ui, sans-serif; pointer-events: none; opacity: 0.9; }
+.egd-files-ghost svg { width: 1rem; height: 1rem; }
+
+/* Notes, Photos, Settings, and the games */
+.egd-pc .egd-notes-app { display: flex; flex-direction: column; }
+.egd-pc .egd-notes-text { flex: 1; min-height: 0; width: 100%; padding: 0.6rem; border: 0; resize: none; background: var(--pc-surface); color: var(--pc-text); font-size: 1rem; }
+.egd-pc .egd-photos { display: flex; align-items: center; justify-content: center; padding: 0.5rem; background: #111; }
+.egd-pc .egd-photo { width: 100%; height: 100%; }
+.egd-pc .egd-photo svg { width: 100%; height: 100%; }
+.egd-pc .egd-pc-settings { padding: 0.8rem 1rem; overflow-y: auto; }
+.egd-pc .egd-pc-settings h3 { margin: 0.3rem 0 0.5rem; font-size: 1rem; }
+.egd-pc .egd-swatches { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 0.8rem; }
+.egd-pc .egd-swatch { display: flex; flex-direction: column; align-items: center; gap: 0.3rem; padding: 0.3rem; border-radius: 0.4rem; border: 2px solid transparent; }
+.egd-pc .egd-swatch.egd-on { border-color: var(--pc-accent); }
+.egd-pc .egd-swatch-colour { width: 4.5rem; height: 2.6rem; border-radius: 0.3rem; border: 1px solid var(--pc-line); }
+.egd-pc .egd-pc-toggle { display: flex; align-items: center; justify-content: space-between; gap: 1rem; width: 100%; max-width: 18rem; padding: 0.4rem 0; }
+.egd-pc .egd-switch { position: relative; flex: none; width: 2.8rem; height: 1.6rem; border-radius: 0.8rem; border: 2px solid var(--pc-line); background: var(--pc-hover); }
+.egd-pc .egd-switch::after { content: ""; position: absolute; top: 0.2rem; left: 0.2rem; width: 0.9rem; height: 0.9rem; border-radius: 50%; background: var(--pc-line); }
+.egd-pc .egd-switch.egd-on { background: var(--pc-accent); border-color: var(--pc-accent); }
+.egd-pc .egd-switch.egd-on::after { left: 1.3rem; background: var(--pc-on-accent); }
+.egd-pc .egd-simple-body { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; padding: 1rem; text-align: center; color: var(--pc-muted); }
+.egd-pc .egd-simple-icon svg { width: 3.5rem; height: 3.5rem; }
+
+/* "Show me" */
+.egd-pc .egd-glow { position: relative; z-index: 3; box-shadow: 0 0 0 3px #ffb300, 0 0 0 6px #000a !important; animation: egd-pc-pulse 1.2s ease-in-out infinite; }
+@keyframes egd-pc-pulse { 50% { box-shadow: 0 0 0 5px #ffb300, 0 0 0 9px #000a; } }
+@media (prefers-reduced-motion: reduce) { .egd-pc .egd-glow { animation: none; } }
