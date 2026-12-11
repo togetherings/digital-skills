@@ -1,0 +1,57 @@
+/*
+  Pointer practice. The practice fills the element it's put in: give that a height.
+  Pictures are drawn with a dark outline, so they stand out on the light field in both themes.
+*/
+.pp {
+  position: relative; width: 100%; height: 100%; overflow: hidden; border-radius: 1rem;
+  background: #dff1e3; border: 2px solid #5b7a63; touch-action: none; user-select: none; -webkit-user-select: none;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+.pp * { box-sizing: border-box; }
+.pp .pp-target {
+  position: absolute; display: flex; flex-direction: column; align-items: center; padding: 0; margin: 0;
+  border: 0; background: none; color: #1b1c1f; cursor: pointer; font-size: 5rem; line-height: 1;
+  transition: transform 0.12s; -webkit-tap-highlight-color: transparent;
+}
+.pp .pp-pic svg { display: block; width: 1em; height: 1em; }
+.pp .pp-word {
+  margin-top: 0.15rem; padding: 0.1rem 0.5rem; border-radius: 0.6rem; background: #1b1c1f; color: #fff;
+  font-size: 0.85rem; font-weight: 600; white-space: nowrap; line-height: 1.4;
+}
+.pp .pp-target:focus-visible { outline: 3px solid #1b1c1f; outline-offset: 2px; border-radius: 0.5rem; }
+.pp .pp-target:hover { transform: scale(1.06); }
+.pp .pp-point:hover { transform: none; }
+.pp .pp-hit { transform: scale(1.4); opacity: 0; transition: transform 0.25s, opacity 0.25s; }
+.pp .pp-dragging { z-index: 3; transform: scale(1.1); transition: none; cursor: grabbing; }
+.pp .pp-drag { cursor: grab; touch-action: none; }
+.pp .pp-wiggle { animation: pp-wiggle-kf 0.4s; }
+@keyframes pp-wiggle-kf { 25% { transform: rotate(-10deg); } 75% { transform: rotate(10deg); } }
+
+.pp .pp-basket {
+  position: absolute; right: 0.6rem; bottom: 0.4rem; width: 6.5rem; height: 6.5rem; border-radius: 1rem;
+  border: 3px dashed #5b7a63; background: #f3fbf5;
+}
+.pp .pp-basket svg { width: 100%; height: 100%; }
+.pp .pp-basket.pp-over { border-color: #1b1c1f; background: #fff7d6; }
+
+.pp .pp-menu {
+  position: absolute; z-index: 4; display: flex; flex-direction: column; min-width: 8rem; padding: 0.3rem 0;
+  border-radius: 0.5rem; background: #fff; border: 1px solid #5b5e66; box-shadow: 0 4px 14px #0005;
+}
+.pp .pp-menu button {
+  padding: 0.45rem 1rem; margin: 0; border: 0; background: #fff; color: #1b1c1f; font: inherit; font-size: 1rem;
+  text-align: left; cursor: pointer;
+}
+.pp .pp-menu button:hover, .pp .pp-menu button:focus-visible { background: #0b57d0; color: #fff; outline: none; }
+
+/* Scrolling: a tall river picture in a box */
+.pp .pp-scroller { position: absolute; top: 0; right: 0; bottom: 0; left: 0; overflow-y: scroll; touch-action: pan-y; }
+.pp .pp-scroller:focus-visible { outline: 3px solid #1b1c1f; outline-offset: -3px; }
+.pp .pp-river {
+  position: relative; height: 500%;
+  background: linear-gradient(#bfe3ff 0%, #bfe3ff 18%, #6fb7e8 22%, #2f86c9 60%, #e8d3a0 88%, #e8d3a0 100%);
+}
+.pp .pp-thing { position: absolute; width: 4.5rem; height: 4.5rem; }
+.pp .pp-thing svg { width: 100%; height: 100%; }
+.pp .pp-found { outline: 4px solid #ffb300; outline-offset: 4px; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .pp .pp-target, .pp .pp-hit { transition: none; } .pp .pp-wiggle { animation: none; } }

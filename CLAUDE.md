@@ -28,6 +28,9 @@
   needed, are made up too, modelled on Sierra Leone and other West African countries. Phone numbers have 555 in them.
 - Never name a syllabus, a class or a term in lessons ("Computer Literacy SSS1 Term 2"): lessons serve several
   subjects and countries, and syllabi change.
+- `practice/` is Mouse and touchpad practice: `pointer-practice.js` is the game (no edugame.js, so others can use
+  it; words under `pp.`), `practice.js` runs it as the package whose config has `practice: "pointer"`. It counts
+  outcomes, never which device or method did them: never ask for a particular button, finger, or direction.
 - `devices/` (Edugame Devices) must never depend on the lessons or on edugame.js: it gets its words through
   `opts.t`, under `devices.` in `lang/`. It has its own README, CHANGELOG and version (`EdugameDevices.version`),
   and will move to its own repository (edugame-devices) when a second game uses it. Bump its version too when it

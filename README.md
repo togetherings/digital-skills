@@ -20,7 +20,16 @@ watches for, like tapping a scam link.
 | Lesson | Group | What it teaches |
 | --- | --- | --- |
 | Phone first steps | Using a phone | Unlock with a PIN, open apps, all apps, Back, Home, Recent apps, the notification panel and quick settings, Settings |
+| Mouse and touchpad practice | Using a computer | A game, not a lesson: point, click, double-click, right-click, drag, scroll, middle-click (an extra), and all together |
 | Scam or not? | Staying safe | Signs of a scam in messages and web pages, deleting one without tapping its link, checking in the real app |
+
+**Mouse and touchpad practice** asks first what the learner points with (a mouse, a touchpad, or both) and explains
+each level for that. It counts what was done, never how: a tap on a touchpad is a click, a double-click is as quick
+as the computer's own setting asks, any right-click opens the menu (a button, a two-finger tap, or Ctrl+click on a
+Mac), either scrolling direction works, and Ctrl+click counts as a middle click for anyone without a wheel to press.
+Each level is a scoreboard (how much went right the first time, and the time); finishing All together completes it.
+On a touch screen it says so, and taps, double taps, and touch and hold work. The game is in `practice/`, and needs
+nothing else, so other games can use it too.
 
 Everything on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
 Mi), West African first names, phone numbers with 555 in them, and the kola (KL), a made-up currency.

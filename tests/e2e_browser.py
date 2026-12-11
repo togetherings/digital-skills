@@ -7,8 +7,8 @@ system (Kolibri). The Build workflow runs it (game.yml's "browser-tests" input):
 Needs Edugame Kit and Playwright: pip install playwright && python -m playwright install chromium.
 Each lesson is a package, so each is served on its own, as a learner gets it. It checks every language opens and
 fits a phone, every word can be read in both themes (the page's and the pretend phone's), the phone's taps,
-swipes, and keys, Learn, Practise, and Check in each lesson, Show me, mistakes, the play steps in
-tests/kolibri_play.py, and the website's menu. It fails on any error or warning in the browser.
+swipes, and keys, Learn, Practise, and Check in each lesson, Show me, mistakes, every level of Mouse and touchpad
+practice (and touch), the play steps in tests/kolibri_play.py, and the website's menu. It fails on any error or warning in the browser.
 """
 import argparse
 import os
@@ -307,6 +307,102 @@ def check_phone_size(page, server_for, shots):
         page.set_viewport_size({"width": 1100, "height": 900})
 
 
+def open_practice(page, server_for, lang=None):
+    game = Play(page, testing.open_game(page, server_for("mouse-practice"), lang=lang), "mouse-practice")
+    game.wait_for("!document.getElementById('pp-ask').hidden || !document.getElementById('pp-levels').hidden")
+    return game
+
+
+def practice_levels(page, server_for, shots):
+    """Mouse and touchpad practice: it asks what the learner points with, then every level played with the mouse,
+    right the first time (the middle click with the wheel); the levels list shows each best."""
+    game = open_practice(page, server_for)
+    assert game.js("!document.getElementById('pp-ask').hidden"), "a new learner is asked what they use"
+    shot(page, shots, "practice-ask")
+    game.click("#pp-use-touchpad")
+    assert game.text("#pp-you-use") == "Tips are for a touchpad.", game.text("#pp-you-use")
+    for level in ["point", "click", "double", "right", "drag", "scroll", "middle", "mixed"]:
+        said = kolibri_play.play_level(game, level)
+        assert "100%" in said, "%s: %s" % (level, said)
+        if level == "right":
+            shot(page, shots, "practice-done")
+        game.click("#pp-all")
+    bests = game.frame.eval_on_selector_all(".pp-level span", "ss => ss.map(s => s.textContent)")
+    assert all("Best: 100%" in b for b in bests), bests
+    assert "Extra." in bests[6], "the middle click is an extra: %s" % bests[6]
+    shot(page, shots, "practice-levels")
+    cmi, record = testing.saved(page, GAME.id)
+    assert record["_save"] == {"pointer": "touchpad"}, record
+    assert cmi.get("cmi.core.lesson_status") == "passed", "All together completes it"
+
+
+def practice_mistakes(page, server_for, shots):
+    """What doesn't count, and says why: one click on a present, a left click on the box, a left click on the link;
+    and Ctrl+click counts as a middle click."""
+    game = open_practice(page, server_for)
+    game.click("#pp-use-mouse")
+    game.click(".pp-level[data-level=double]")
+    game.wait_for("DSPractice.round() !== null")
+    game.frame.locator(kolibri_play.TARGET).last.click()
+    assert game.wait_for("document.getElementById('pp-said').textContent.indexOf('That was one click') >= 0", 3), game.text("#pp-said")
+    assert "1 miss" in game.text("#pp-misses"), game.text("#pp-misses")
+    game.frame.locator(kolibri_play.TARGET).last.dblclick()
+    assert game.wait_for("DSPractice.round().state().done === 1", 3), "the double-click after it counts"
+    shot(page, shots, "practice-one-click")
+    game.click("#pp-stop")
+    game.click(".pp-level[data-level=right]")
+    game.wait_for("DSPractice.round() !== null")
+    game.frame.locator(kolibri_play.TARGET).last.click()
+    assert "Right-click instead" in game.text("#pp-said"), game.text("#pp-said")
+    game.frame.locator(kolibri_play.TARGET).last.click(button="right")
+    game.click("[data-pp-menu=rename]")
+    assert "Choose Open" in game.text("#pp-said"), game.text("#pp-said")
+    game.click("#pp-stop")
+    game.click(".pp-level[data-level=middle]")
+    game.wait_for("DSPractice.round() !== null")
+    game.frame.locator(kolibri_play.TARGET).last.click()
+    assert "Press the wheel, or hold Ctrl" in game.text("#pp-said"), game.text("#pp-said")
+    game.frame.locator(kolibri_play.TARGET).last.click(modifiers=["Control"])
+    assert game.wait_for("DSPractice.round().state().done === 1", 3), "Ctrl+click counts as a middle click"
+    game.click("#pp-stop")
+
+
+def practice_touch(browser, server_for, shots):
+    """On a touch screen alone, it doesn't ask about a mouse: it says what touch does, and a tap clicks."""
+    context = browser.new_context(viewport={"width": 390, "height": 800}, has_touch=True, is_mobile=True)
+    errors = testing.watch(context)
+    page = context.new_page()
+    try:
+        game = open_practice(page, server_for)
+        assert game.js("!document.getElementById('pp-levels').hidden"), "no question on a touch screen"
+        assert "touch screen" in game.text("#pp-you-use"), game.text("#pp-you-use")
+        assert testing.fits(game.frame), "the practice is wider than a phone"
+        game.frame.locator(".pp-level[data-level=click]").tap()
+        game.wait_for("DSPractice.round() !== null")
+        game.frame.locator(kolibri_play.TARGET).last.tap()
+        assert game.wait_for("DSPractice.round().state().done === 1", 3), "a tap clicks"
+        shot(page, shots, "practice-touch")
+    finally:
+        context.close()
+    assert not errors, errors
+
+
+def practice_themes(page, server_for, shots):
+    """The practice's words stand out in both themes."""
+    for theme in ("light", "dark"):
+        game = open_practice(page, server_for)
+        game.js("document.documentElement.setAttribute('data-theme', %r)" % theme)
+        bad = ["ask: %s" % b for b in game.js(CONTRAST)]
+        game.click("#pp-use-both")
+        bad += ["levels: %s" % b for b in game.js(CONTRAST)]
+        game.click(".pp-level[data-level=mixed]")
+        game.wait_for("DSPractice.round() !== null")
+        bad += ["mixed: %s" % b for b in game.js(CONTRAST)]
+        shot(page, shots, "practice-mixed-%s" % theme)
+        game.click("#pp-stop")
+        assert not bad, "%s theme: hard to read: %s" % (theme, ", ".join(bad))
+
+
 def check_menu(page, shots):
     """The website's menu: a card for each group of lessons."""
     import functools
@@ -327,7 +423,7 @@ def check_menu(page, shots):
         page.goto("http://127.0.0.1:%d/en/" % server.server_port)
         page.wait_for_selector(".eg-menu-card h2")
         cards = page.eval_on_selector_all(".eg-menu-card h2", "hs => hs.map(h => h.textContent)")
-        assert cards[:2] == ["Using a phone", "Staying safe"], cards
+        assert cards[:3] == ["Using a phone", "Using a computer", "Staying safe"], cards
         if shots:
             page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
     finally:
@@ -365,8 +461,13 @@ def main():
                 ("wrong", lambda: check_wrong(page, server_for)),
                 ("french", lambda: check_french(page, server_for, shots)),
                 ("phone-size", lambda: check_phone_size(page, server_for, shots)),
+                ("practice", lambda: practice_levels(page, server_for, shots)),
+                ("practice-mistakes", lambda: practice_mistakes(page, server_for, shots)),
+                ("practice-touch", lambda: practice_touch(browser, server_for, shots)),
+                ("practice-themes", lambda: practice_themes(page, server_for, shots)),
                 ("menu", lambda: check_menu(page, shots)),
                 ("play-steps", lambda: testing.play_steps(page, server_for("scam-or-not"), ROOT, shots=shots)),
+                ("play-steps-practice", lambda: testing.play_steps(page, server_for("mouse-practice"), ROOT, shots=shots)),
             ]
             for name, run in parts:
                 if not args.only or name in args.only.split(","):

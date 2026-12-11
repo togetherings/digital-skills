@@ -217,12 +217,20 @@
 
   // ---------------------------------------------------------------------- Start, and a new language
 
+  var pkg = EduGame.config.package, practice = pkg && pkg.config && pkg.config.practice;
   EduGame.ready().then(function (info) {
     results = info.results || {};
-    var pkg = EduGame.config.package, id = pkg && pkg.config && pkg.config.lesson;
+    if (practice) {                    // Mouse and touchpad practice: practice.js runs it
+      $("lessons").hidden = true;
+      $("practice").hidden = false;
+      window.DSPractice.start(info);
+      return;
+    }
+    var id = pkg && pkg.config && pkg.config.lesson;
     open(find(id) || LESSONS[0]);
   });
   EduGame.on("languagechange", function () {
+    if (practice) { window.DSPractice.relabel(); return; }
     if (!lesson) return;
     if (!$("learn").hidden) { phone.reset(lesson.demo(t)); showLearn(); }
     else if (!$("work").hidden) {

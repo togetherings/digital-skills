@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.digital-skills",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "languages": [
     "en",
     "fr"
@@ -42,7 +42,15 @@
       "label": "lesson_label",
       "names": {
         "phone-first-steps": "lesson.phone-first-steps",
-        "scam-or-not": "lesson.scam-or-not"
+        "scam-or-not": "lesson.scam-or-not",
+        "pointer-point": "pp.level_point",
+        "pointer-click": "pp.level_click",
+        "pointer-double": "pp.level_double",
+        "pointer-right": "pp.level_right",
+        "pointer-drag": "pp.level_drag",
+        "pointer-scroll": "pp.level_scroll",
+        "pointer-middle": "pp.level_middle",
+        "pointer-mixed": "pp.level_mixed"
       },
       "total": {
         "label": "all_lessons_board",
@@ -64,6 +72,17 @@
         "lesson": "phone-first-steps",
         "menu": {
           "group": "phones"
+        }
+      }
+    },
+    {
+      "id": "mouse-practice",
+      "title": "lesson.mouse-practice",
+      "description": "lesson.mouse-practice.about",
+      "config": {
+        "practice": "pointer",
+        "menu": {
+          "group": "computers"
         }
       }
     },
@@ -103,6 +122,9 @@
       "groups": [
         {
           "id": "phones"
+        },
+        {
+          "id": "computers"
         },
         {
           "id": "safety"

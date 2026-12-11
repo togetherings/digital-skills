@@ -52,7 +52,92 @@ def do_check(game):
         game.wait_for(DONE + " || document.getElementById('after').hidden")
 
 
+# ---------------------------------------------------------------- Mouse and touchpad practice
+
+PRACTICE = "!document.getElementById('practice').hidden"
+STARTED = PRACTICE + " || !document.getElementById('learn').hidden"
+TARGET = "#pp-arena [data-pp-target]:not(.pp-hit)"
+
+
+def round_state(game):
+    return game.js("DSPractice.round() ? DSPractice.round().state() : null")
+
+
+def do_target(game, kind):
+    """Does to the target what it asks, with the mouse, as a learner would."""
+    target = game.frame.locator(TARGET).last
+    target.wait_for(timeout=3000)
+    if kind == "point":
+        target.hover(timeout=3000)
+    elif kind == "click":
+        target.click()
+    elif kind == "double":
+        target.dblclick()
+    elif kind == "right":
+        target.click(button="right")
+        game.frame.locator("[data-pp-menu=open]").click()
+    elif kind == "middle":
+        target.click(button="middle")
+    elif kind == "drag":
+        a = target.bounding_box()
+        b = game.frame.locator("#pp-arena .pp-basket").bounding_box()
+        game.page.mouse.move(a["x"] + a["width"] / 2, a["y"] + a["height"] / 2)
+        game.page.mouse.down()
+        game.page.mouse.move(b["x"] + b["width"] / 2, b["y"] + b["height"] / 2, steps=8)
+        game.page.mouse.up()
+
+
+def play_level(game, level):
+    """Plays one level of the practice right the first time, from the list of levels, to its result."""
+    game.click(".pp-level[data-level=%s]" % level)
+    game.check(game.wait_for("DSPractice.round() !== null"), "%s: the level started" % level)
+    for _ in range(60):
+        if game.js("!document.getElementById('pp-done').hidden"):
+            break
+        state = round_state(game)
+        if state is None or state["done"] >= state["total"]:
+            game.page.wait_for_timeout(200)
+            continue
+        if level == "scroll":
+            box = game.frame.locator("#pp-arena .pp-scroller").bounding_box()
+            game.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            down = state["done"] < 2                 # the fish and the crab are below, the boat and the bird above
+            game.page.mouse.wheel(0, 150 if down else -150)
+            game.page.wait_for_timeout(200)
+            continue
+        if not state["kind"]:
+            game.page.wait_for_timeout(100)
+            continue
+        try:
+            do_target(game, state["kind"])
+        except Exception:                 # the target went (a star under the resting pointer counts): look again
+            if game.js("!document.getElementById('pp-done').hidden"):
+                break
+        game.wait_for("DSPractice.round() === null || DSPractice.round().state().done > %d" % state["done"], timeout=5)
+    game.check(game.wait_for("!document.getElementById('pp-done').hidden"), "%s: the level finished" % level)
+    return game.text("#pp-result-detail")
+
+
+def practice_first_visit(game):
+    game.check(game.wait_for("!document.getElementById('pp-ask').hidden"), "it asks what the learner uses")
+    game.click("#pp-use-mouse")
+    said = play_level(game, "mixed")
+    game.check("100%" in said, "All together, right the first time: %s" % said)
+    game.expect_complete = True       # finishing All together completes it
+
+
+def practice_came_back(game):
+    game.check(game.wait_for("!document.getElementById('pp-levels').hidden"), "it remembers the mouse: straight to the levels")
+    best = game.text(".pp-level[data-level=mixed] span")
+    game.check("Best: 100%" in best, "came back with: %s" % best)
+
+
+# ---------------------------------------------------------------- the lessons
+
 def first_visit(game):
+    game.wait_for(STARTED)
+    if game.js(PRACTICE):
+        return practice_first_visit(game)
     do_check(game)
     game.check(game.wait_for(DONE), "the check finished")
     result = game.text("#result")
@@ -61,6 +146,9 @@ def first_visit(game):
 
 
 def came_back(game):
+    game.wait_for(STARTED)
+    if game.js(PRACTICE):
+        return practice_came_back(game)
     # The lesson opens on its first Learn page, which shows the learner's best.
     game.wait_for("document.getElementById('learn-best').textContent !== ''")
     best = game.text("#learn-best")
