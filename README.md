@@ -22,6 +22,7 @@ watches for, like tapping a scam link.
 | Phone first steps | Using a phone | Unlock with a PIN, open apps, all apps, Back, Home, Recent apps, the notification panel and quick settings, Settings |
 | Computer first steps | Using a computer | The desktop, double-clicking, the app menu, the taskbar, windows (minimise, maximise, restore, move, close), the mouse's buttons (middle click, and Ctrl+click), and the desktop's right-click menu |
 | Files and folders | Using a computer | Folders and places, Back and Up, new folders, renaming, moving (dragging, cut and paste), the Bin, and saving a note |
+| Using a browser | Using a computer | Web addresses, links, Back and Forward, the address bar, secure and not secure pages, and tabs, on real pages from Wikipedia (Vikidia in French) and an Internet-in-a-Box home page |
 | Mouse and touchpad practice | Using a computer | A game, not a lesson: point, click, double-click, right-click, drag, scroll, middle-click (an extra), and all together |
 | Scam or not? | Staying safe | Signs of a scam in messages and web pages, deleting one without tapping its link, checking in the real app |
 
@@ -33,8 +34,27 @@ Each level is a scoreboard (how much went right the first time, and the time); f
 On a touch screen it says so, and taps, double taps, and touch and hold work. The game is in `practice/`, and needs
 nothing else, so other games can use it too.
 
-Everything on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
+Companies and services on the devices are made up (Faya ones); real websites whose real pages we show keep their
+real names (Wikipedia, Wiktionary, Vikidia, Internet-in-a-Box). Everything else on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
 Mi), West African first names, phone numbers with 555 in them, and the kola (KL), a made-up currency.
+
+## Real web pages
+
+`web/<language>/` holds the pages the pretend browser shows, kept by their address
+(`web/en/simple.wikipedia.org/wiki/Cassava.html`):
+
+- **Real pages** (Simple English Wikipedia and Wiktionary; Vikidia and the French Wiktionary) come from the lists in
+  `tools/web-pages/en.txt` and `fr.txt`. To add or remove one, edit the list on GitHub: on a branch, the "Update web
+  pages" workflow fetches the pages and adds them to the branch. To bring every page up to date, run that workflow
+  from the Actions tab on main: it opens a pull request. Their words are never changed; the tool
+  (`tools/web-pages/make.py`) only leaves out what doesn't work offline or isn't reading (edit links, navigation
+  boxes, scripts), keeps up to three small pictures, and adds a footer saying where the page is from, when, and
+  under what licence. Only pages whose licence lets us share them go on the lists.
+- **Pages written by hand**, like the Internet-in-a-Box home page (`web/*/box.lan/`), are ours. A real server's
+  page may look different.
+
+The real pages and their pictures keep their own licences (CC BY-SA for the text; each picture's is in the page's
+footer), not the game's MIT licence. Only the Using a browser package carries them.
 
 ## The pretend phone: Edugame Devices
 

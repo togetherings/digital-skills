@@ -293,5 +293,6 @@
     } else showDone();
   });
 
+  window.dsWeb = web;
   window.dsGame = { device: function () { return device; }, lesson: function () { return lesson; }, item: function () { return item; } };
 })();

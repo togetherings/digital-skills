@@ -24,11 +24,16 @@
   word keys only; `game.js` runs it on the phone, or on the computer for lessons with `device: "desktop"`. A
   task's `hint(state)` is what "Show me" rings (a target, or `{ target, action, text, ... }` saying what to do
   with it), and the play steps (tests/kolibri_play.py) follow it, so every task needs one that leads all the way.
-- Made-up names only: Faya brands (Faya Mobile, Faya Pay ...) and our own games (Plenty Heaps, Bobo na Mi ...),
-  never a real company, bank or mobile money service. Money is the kola (KL), a made-up currency; places, when
+- Made-up names for companies and services: Faya brands (Faya Mobile, Faya Pay ...) and our own games (Plenty Heaps,
+  Bobo na Mi ...), never a real company, bank or mobile money service. Real websites whose real pages we show keep
+  their real names (Wikipedia, Wiktionary, Vikidia, Internet-in-a-Box). Money is the kola (KL), a made-up currency; places, when
   needed, are made up too, modelled on Sierra Leone and other West African countries. Phone numbers have 555 in them.
 - Never name a syllabus, a class or a term in lessons ("Computer Literacy SSS1 Term 2"): lessons serve several
   subjects and countries, and syllabi change.
+- `web/<language>/` is the pretend browser's pages, by address. Real pages come only from the lists in
+  `tools/web-pages/` (the "Update web pages" workflow runs `make.py`; this workspace can't reach the sites): never
+  edit their words, and only list pages whose licence lets us share them. Pages written by hand have no
+  `<meta name="generator">`, so the tool leaves them alone. Packages other than Using a browser leave `web/` out.
 - `practice/` is Mouse and touchpad practice: `pointer-practice.js` is the game (no edugame.js, so others can use
   it; words under `pp.`), `practice.js` runs it as the package whose config has `practice: "pointer"`. It counts
   outcomes, never which device or method did them: never ask for a particular button, finger, or direction.

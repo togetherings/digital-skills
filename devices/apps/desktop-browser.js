@@ -203,9 +203,9 @@
       }
       function closeTab(i) {
         tabs.splice(i, 1);
-        ctx.emit("tab.close", { tab: i });
-        if (!tabs.length) { ctx.closeMe(); return; }           // the last tab closes the window, as browsers do
+        if (!tabs.length) { tabs.push({ history: [], index: -1, title: "", url: null }); ctx.emit("tab.close", { tab: i }); ctx.closeMe(); return; }
         if (active >= tabs.length || i < active) active = Math.max(0, active - 1);
+        ctx.emit("tab.close", { tab: i });                    // the last tab closes the window, as browsers do
         draw();
         if (tab().url) show(active, "switch");
         ctx.render();

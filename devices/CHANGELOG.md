@@ -1,5 +1,12 @@
 # Edugame Devices changelog
 
+## 0.3.0
+
+- The computer's web browser: tabs, Back, Forward, Reload, Home, the address bar (with a lock or "Not secure"), links
+  that open here or in a new tab (middle click, Ctrl+click, or the right-click menu), the address of a link at the
+  bottom, and a page for addresses it doesn't have.
+- `EdugameDevices.web`: plain HTML pages from the game, shown inside the device with only what reading needs.
+
 ## 0.2.0
 
 - The computer (`EdugameDevices.desktop`): desktop icons, the app menu, the taskbar, and windows that minimise,

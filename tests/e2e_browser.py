@@ -11,6 +11,7 @@ swipes, and keys, Learn, Practise, and Check in each lesson, Show me, mistakes, 
 practice (and touch), the play steps in tests/kolibri_play.py, and the website's menu. It fails on any error or warning in the browser.
 """
 import argparse
+import json
 import os
 import sys
 
@@ -562,6 +563,61 @@ def computer_touch(browser, server_for, shots):
     assert not errors, errors
 
 
+def browser_lesson(page, server_for, shots):
+    """Using a browser: the Internet-in-a-Box page, a real Wikipedia page through its local copy, and the check done
+    right (Back, the address bar, a link, Ctrl+click into a new tab, switching, and closing): 100%."""
+    game = open_lesson(page, server_for, "using-a-browser")
+    shot(page, shots, "browser-learn")
+    game.click("#learn-skip")
+    game.wait_for(WORK)
+    n = 0
+    while not game.js(DONE):
+        n += 1
+        said = kolibri_play.do_task(game)
+        assert said == "✓ Well done!", "%s: %s" % (game.text("#task"), said)
+        if n in (2, 5, 8):
+            shot(page, shots, "browser-check-%d" % n)
+        game.click("#go-on")
+    assert "100%" in game.text("#result"), game.text("#result")
+    # Every word on a real page stands out, with the computer in both of its themes.
+    game = open_lesson(page, server_for, "using-a-browser")
+    game.js("dsGame.device().open('browser', { url: 'https://simple.wikipedia.org/wiki/Sierra_Leone' })")
+    game.wait_for("document.querySelector('#pc .egd-web-page h1') !== null", 10)
+    bad = []
+    for dark in ("false", "true"):
+        game.js("dsGame.device().set('dark', %s)" % dark)
+        game.wait_for("document.querySelector('#pc .egd-web-page h1') !== null", 10)
+        bad += ["dark %s: %s" % (dark, b) for b in game.js(CONTRAST)]
+        shot(page, shots, "browser-page-dark-%s" % dark)
+    assert not bad, "hard to read: %s" % ", ".join(bad[:10])
+
+
+def browser_pages(page, server_for, shots):
+    """Every page in web/ shows in the browser, in its language: its title, its words, and at least one link; a
+    missing page says so; and the lists in tools/web-pages all have their pages."""
+    import glob
+    for lang in ("en", "fr"):
+        with open(os.path.join(ROOT, "tools", "web-pages", lang + ".txt"), encoding="utf-8") as f:
+            wanted = [line.strip() for line in f if line.strip() and not line.startswith("#")]
+        game = open_lesson(page, server_for, "using-a-browser", lang=lang)
+        missing = [u for u in wanted if not game.js("window.dsWeb.has(%s)" % json.dumps(u))]
+        assert not missing, "%s: pages not in web/%s: %s" % (lang, lang, missing)
+        files = sorted(glob.glob(os.path.join(ROOT, "web", lang, "**", "*.html"), recursive=True))
+        bad = game.js("""(async (files) => {
+          const bad = [];
+          for (const f of files) {
+            const html = await EduGame.load(f);
+            const p = EdugameDevices.web.render(html, "https://" + f.split("/").slice(2).join("/").replace(/\\.html$/, ""), {});
+            if (!p.title || p.body.textContent.trim().length < 40 || !p.body.querySelector("[data-href]")) bad.push(f);
+          }
+          return bad;
+        })(%s)""" % json.dumps([os.path.relpath(f, ROOT).replace(os.sep, "/") for f in files]))
+        assert not bad, "%s: pages that don't show: %s" % (lang, bad)
+    game.js("dsGame.device().open('browser', { url: 'https://example.org/nowhere' })")
+    assert game.wait_for("document.querySelector('#pc .egd-web-missing') !== null", 5), "a missing page says so"
+    shot(page, shots, "browser-missing")
+
+
 def check_menu(page, shots):
     """The website's menu: a card for each group of lessons."""
     import functools
@@ -627,6 +683,8 @@ def main():
                 ("files-by-hand", lambda: files_by_hand(page, server_for, shots)),
                 ("computer-themes", lambda: computer_themes(page, server_for, shots)),
                 ("computer-touch", lambda: computer_touch(browser, server_for, shots)),
+                ("browser", lambda: browser_lesson(page, server_for, shots)),
+                ("browser-pages", lambda: browser_pages(page, server_for, shots)),
                 ("practice", lambda: practice_levels(page, server_for, shots)),
                 ("practice-mistakes", lambda: practice_mistakes(page, server_for, shots)),
                 ("practice-touch", lambda: practice_touch(browser, server_for, shots)),
