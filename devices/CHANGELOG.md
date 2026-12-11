@@ -1,5 +1,14 @@
 # Edugame Devices changelog
 
+## 0.2.0
+
+- The computer (`EdugameDevices.desktop`): desktop icons, the app menu, the taskbar, and windows that minimise,
+  maximise, restore, move, and close; right-click menus and dialogs; and pretend files and folders, with Files
+  (places, Back and Up, new folders, renaming, cut, copy, and paste, dragging onto folders and the Bin, the keys F2,
+  Delete, and Ctrl+X, C, and V), the Bin (restore, delete for good, empty), Notes (saving into Documents), Photos,
+  Settings (background and dark theme), and two games to open. Any mouse, touchpad, keyboard, or touch.
+- `EdugameDevices.h` moved to `icons.js`, which every device loads first; the version is there too.
+
 ## 0.1.0
 
 - The first version: a phone with a lock screen and PIN, home screen, All apps, the three buttons, Recent apps,

@@ -21,8 +21,9 @@
 ## Faya Digital Skills
 
 - Each lesson is a package: `lessons.js` says what it teaches (Learn), practises (Try) and checks (Check), with
-  word keys only; `game.js` runs it. A task's `hint(state)` is what "Show me" rings, and the play steps
-  (tests/kolibri_play.py) follow it, so every task needs one that leads all the way.
+  word keys only; `game.js` runs it on the phone, or on the computer for lessons with `device: "desktop"`. A
+  task's `hint(state)` is what "Show me" rings (a target, or `{ target, action, text, ... }` saying what to do
+  with it), and the play steps (tests/kolibri_play.py) follow it, so every task needs one that leads all the way.
 - Made-up names only: Faya brands (Faya Mobile, Faya Pay ...) and our own games (Plenty Heaps, Bobo na Mi ...),
   never a real company, bank or mobile money service. Money is the kola (KL), a made-up currency; places, when
   needed, are made up too, modelled on Sierra Leone and other West African countries. Phone numbers have 555 in them.

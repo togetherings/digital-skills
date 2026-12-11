@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.0
+
+- Two lessons on the pretend computer, under Using a computer: **Computer first steps** (the desktop, the app menu,
+  the taskbar, windows, the mouse's buttons, middle click and Ctrl+click) and **Files and folders** (folders, new
+  folders, renaming, moving, the Bin, and saving a note). Both in English and French.
+- Edugame Devices 0.2.0: the computer.
+- Edugame Kit 0.6.2 (the build and the website), and its newer site menu.
+
 ## 0.2.0
 
 - Mouse and touchpad practice, a game of its own (a package, under Using a computer): point, click, double-click,
