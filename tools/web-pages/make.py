@@ -38,13 +38,14 @@ WEB = os.path.join(ROOT, "web")
 GENERATOR = "Faya Digital Skills web pages tool"
 USER_AGENT = "FayaDigitalSkills-WebPages/1.0 (https://github.com/togetherings/digital-skills)"
 MAX_PICTURES = 3
-PICTURE_WIDTH = 320
+PICTURE_WIDTH = 330            # one of Wikimedia's standard widths (https://w.wiki/GHai)
 
 # Left out: what doesn't work offline or isn't part of reading.
 DROP = [
     "script", "style", "link", "meta", "noscript", ".mw-editsection", ".navbox", ".navbox-styles", ".vertical-navbox",
     ".noprint", ".mw-empty-elt", ".metadata", ".ambox", ".ombox", ".tmbox", ".mbox-small", "#toc", ".toc",
     ".mw-jump-link", ".printfooter", "#coordinates", ".mw-authority-control", ".sistersitebox", ".mw-indicators",
+    ".Z3988",                                     # citation data for reference managers, never shown
 ]
 KEEP_ATTRS = {"href", "src", "alt", "title", "colspan", "rowspan", "id", "lang", "dir", "scope", "width", "height"}
 KEEP_CLASSES = {"infobox", "wikitable", "thumb", "thumbinner", "thumbcaption", "references", "reference", "gallery"}
@@ -186,7 +187,10 @@ def tidy(text_html, host, lang, pages):
 
     # Pictures: the first MAX_PICTURES of a useful size, as small copies; the rest left out, with their frames.
     pictures = []
+    why = {"icon": 0, "not a copy we can keep": 0, "too many": 0}
     for img in root.find_all("img"):
+        if img.decomposed:                        # left out with a frame already
+            continue
         src = img.get("src", "")
         if src.startswith("//"):
             src = "https:" + src
@@ -194,14 +198,23 @@ def tidy(text_html, host, lang, pages):
         frame = img.find_parent(["figure"]) or img.find_parent(class_="thumb")
         if 0 < w < 30:
             img.decompose()                       # small icons (flags, symbols): their words stay
+            why["icon"] += 1
             continue
-        if not src.startswith("https://upload.wikimedia.org/") or src.endswith(".svg"):
+        if not src.startswith("https://upload.wikimedia.org/") or src.split("?")[0].endswith(".svg"):
+            why["not a copy we can keep"] += 1
+            if why["not a copy we can keep"] <= 2:
+                print("     picture left out: %s" % src[:120])
             (frame or img).decompose()
             continue
         if len(pictures) >= MAX_PICTURES:
+            why["too many"] += 1
             (frame or img).decompose()
             continue
-        src = re.sub(r"/(\d+)px-", "/%dpx-" % min(PICTURE_WIDTH, int(re.search(r"/(\d+)px-", src).group(1))), src) if re.search(r"/(\d+)px-", src) else src
+        src = src.split("?")[0]                   # no tracking: ?utm_source=...
+        # The page's own small copy: Wikimedia only makes copies at its standard widths, so a big one becomes 330px.
+        m = re.search(r"/(\d+)px-", src)
+        if m and int(m.group(1)) > PICTURE_WIDTH:
+            src = src.replace(m.group(0), "/%dpx-" % PICTURE_WIDTH)
         name = picture_name(src)
         pictures.append((src, name))
         img["src"] = src
@@ -209,6 +222,8 @@ def tidy(text_html, host, lang, pages):
             if img.has_attr(attr):
                 del img[attr]
 
+    if any(why.values()):
+        print("     pictures kept: %d; left out: %s" % (len(pictures), ", ".join("%s %d" % kv for kv in why.items() if kv[1])))
     for el in root.find_all(True):
         for attr in list(el.attrs):
             if attr == "class":
@@ -273,12 +288,38 @@ def make_page(lang, url, all_urls):
     body, pictures = tidy(p["text"], host, lang, all_urls)
     title = BeautifulSoup(p["displaytitle"], "html.parser").get_text()
     credits = credits_for(s["api"], [n for _, n in pictures])
+    kept = []
     for src, name in pictures:
         dest = os.path.join(WEB, lang, file_for(src))
         if not os.path.exists(dest):
+            data, tried = None, src
+            for width in [None, 330, 250, 120]:   # Wikimedia makes small copies at standard widths only
+                m = re.search(r"/(\d+)px-", src)
+                if width and not m:
+                    break
+                tried = src.replace(m.group(0), "/%dpx-" % width) if width else src
+                try:
+                    data = get(tried, binary=True)
+                    break
+                except Exception as e:
+                    error = e
+            if data is not None and tried != src:
+                body = body.replace(html.escape(src, quote=True), html.escape(tried, quote=True))
+                src = tried
+                dest = os.path.join(WEB, lang, file_for(src))
+            if data is None:                      # a picture that won't come is left out, not the page
+                e = error
+                print("     picture left out (%s): %s" % (e, src))
+                body = body.replace(html.escape(src, quote=True), "").replace(src, "")
+                continue
+            if os.path.exists(dest):
+                kept.append((src, name))
+                continue
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             with open(dest, "wb") as f:
-                f.write(get(src, binary=True))
+                f.write(data)
+        kept.append((src, name))
+    pictures = kept
 
     words = FOOTER.get(lang, FOOTER["en"])
     today = datetime.date.today().isoformat()

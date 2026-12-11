@@ -14,7 +14,7 @@ https://simple.wikipedia.org/wiki/Mosquito
 https://simple.wikipedia.org/wiki/River
 https://simple.wikipedia.org/wiki/Niger_River
 https://simple.wikipedia.org/wiki/Atlantic_Ocean
-https://simple.wikipedia.org/wiki/Rainforest
+https://simple.wikipedia.org/wiki/Tropical_rainforest
 https://simple.wikipedia.org/wiki/Africa
 https://simple.wikipedia.org/wiki/West_Africa
 https://simple.wikipedia.org/wiki/Sierra_Leone
@@ -32,8 +32,9 @@ https://simple.wikipedia.org/wiki/Web_browser
 https://simple.wikipedia.org/wiki/Wikipedia
 https://simple.wikipedia.org/wiki/Association_football
 
-# Simple English Wiktionary: a few words to look up
-https://simple.wiktionary.org/wiki/cassava
+# Simple English Wiktionary: its main page, and a few words to look up
+https://simple.wiktionary.org/wiki/Main_Page
+https://simple.wiktionary.org/wiki/rice
 https://simple.wiktionary.org/wiki/river
 https://simple.wiktionary.org/wiki/computer
 https://simple.wiktionary.org/wiki/browser
