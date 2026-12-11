@@ -1,0 +1,114 @@
+{
+  "format": 1,
+  "type": "scored",
+  "id": "org.togetherings.digital-skills",
+  "version": "0.1.0",
+  "languages": [
+    "en",
+    "fr"
+  ],
+  "icon": "icon.svg",
+  "color": "#1e6b46",
+  "scoring": {
+    "fields": [
+      {
+        "key": "score",
+        "label": "score_label",
+        "unit": "%",
+        "order": "desc",
+        "min": 0,
+        "max": 100,
+        "total": "average"
+      },
+      {
+        "key": "time",
+        "label": "time_label",
+        "source": "time",
+        "order": "asc",
+        "total": "sum"
+      },
+      {
+        "key": "plays",
+        "label": "plays_label",
+        "source": "plays"
+      }
+    ],
+    "rank_by": [
+      "score",
+      "time"
+    ],
+    "counts": "best",
+    "boards": {
+      "label": "lesson_label",
+      "names": {
+        "phone-first-steps": "lesson.phone-first-steps",
+        "scam-or-not": "lesson.scam-or-not"
+      },
+      "total": {
+        "label": "all_lessons_board",
+        "count_label": "lessons_passed"
+      }
+    },
+    "grade": {
+      "field": "score",
+      "full": 100,
+      "zero": 0
+    }
+  },
+  "packages": [
+    {
+      "id": "phone-first-steps",
+      "title": "lesson.phone-first-steps",
+      "description": "lesson.phone-first-steps.about",
+      "config": {
+        "lesson": "phone-first-steps",
+        "menu": {
+          "group": "phones"
+        }
+      }
+    },
+    {
+      "id": "scam-or-not",
+      "title": "lesson.scam-or-not",
+      "description": "lesson.scam-or-not.about",
+      "config": {
+        "lesson": "scam-or-not",
+        "menu": {
+          "group": "safety"
+        }
+      }
+    }
+  ],
+  "exclude": [
+    "README.md",
+    "CHANGELOG.md",
+    "CLAUDE.md",
+    "tests/*",
+    "screenshots/*",
+    "kolibri-screenshots/*",
+    "games-page-screenshots/*",
+    "devices/README.md",
+    "devices/CHANGELOG.md"
+  ],
+  "authors": [
+    "togetherings"
+  ],
+  "license": "MIT",
+  "pages": {
+    "menu": {
+      "page": "menu.html",
+      "files": [
+        "menu/*"
+      ],
+      "groups": [
+        {
+          "id": "phones"
+        },
+        {
+          "id": "safety"
+        }
+      ],
+      "numbers": "card"
+    }
+  }
+}

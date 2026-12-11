@@ -1,0 +1,60 @@
+/* Colours: the page's own, light and dark (the kit's Options panel switches data-theme). Right and wrong use the
+   kit's colour-blind-safe colours, always with a word and a mark (✓ ✗) too. The phone has its own colours
+   (devices/phone.css). */
+:root { --on-accent: #fff; --bg: #f6f7f2; --text: #1f2320; --muted: #545b55; --accent: #1e6b46; --line: #c9d1c9; --card: #fff;
+  --good-text: var(--eg-good-text, #007a58); --bad-text: var(--eg-bad-text, #b34e00); }
+:root[data-theme=dark] { --on-accent: #0f1712; --bg: #121714; --text: #e6ebe6; --muted: #aab4ac; --accent: #7fd1a4; --line: #35413a; --card: #1a201c;
+  --good-text: var(--eg-good-text, #3ccf9f); --bad-text: var(--eg-bad-text, #ff8a4c); }
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100vh; font: 1.0625rem/1.5 system-ui, sans-serif; background: var(--bg); color: var(--text); }
+[hidden] { display: none !important; }
+.muted { color: var(--muted); }
+button { font: inherit; padding: .55rem 1.1rem; min-width: 4rem; border-radius: 10px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+button.quiet { background: transparent; color: var(--accent); }
+button.small { padding: .2rem .7rem; font-size: .9rem; min-width: 0; }
+button:disabled { opacity: .45; cursor: default; }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+button.link { background: none; border: none; padding: 0; min-width: 0; color: var(--accent); text-decoration: underline; font-size: .95rem; }
+.buttons { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1rem; }
+
+/* The page: the lesson beside the phone on a wide screen; above it on a narrow one. */
+.layout { display: flex; gap: 1.5rem; justify-content: center; align-items: flex-start; max-width: 60rem; margin: 0 auto; padding: 1rem; }
+.panel { flex: 1 1 22rem; max-width: 32rem; min-width: 0; }
+.phone-box { flex: none; width: 21rem; height: 40rem; height: min(44rem, calc(100vh - 5rem)); position: sticky; top: 4rem; }
+#phone { width: 100%; height: 100%; }
+body[data-screen=done] .layout { justify-content: center; text-align: center; }
+body[data-screen=done] .buttons { justify-content: center; }
+
+@media (max-width: 44rem) {
+  .layout { flex-direction: column; align-items: stretch; gap: .6rem; padding: .5rem; }
+  .panel { max-width: none; flex: none; }
+  .phone-box { position: static; width: 100%; max-width: 24rem; margin: 0 auto; height: 36rem; height: calc(100vh - 4rem); min-height: 30rem; }
+  /* While doing a task, keep the task short so the phone fits under it. */
+  body[data-screen=work] .about { display: none; }
+  body[data-screen=work] .buttons { margin-top: .4rem; }
+  .feedback:empty, .marks:empty { display: none; }
+  .learn-text p { margin: .4rem 0; }
+}
+
+/* Learn, Try and Check */
+.phase-name { color: var(--muted); font-size: .9rem; font-weight: 600; margin: 0; }
+.lesson-title { font-size: 1.4rem; margin: .3rem 0 .5rem; }
+.small-text { font-size: .9rem; margin: .2rem 0; }
+.learn-text { font-size: 1.05rem; }
+.learn-text:focus, .task:focus { outline: none; }
+.learn-text p { margin: .6rem 0; }
+.nav-icon { display: inline-flex; vertical-align: middle; align-items: center; justify-content: center; width: 1.7rem; height: 1.5rem;
+  margin: 0 .15rem; border-radius: .4rem; background: #000; color: #fff; }
+.nav-icon svg { width: 1rem; height: 1rem; }
+.skip { display: flex; flex-wrap: wrap; gap: 1.2rem; margin-top: 1.2rem; }
+.bar { display: flex; justify-content: space-between; align-items: center; min-height: 2rem; gap: .5rem; }
+.task { font-size: 1.15rem; font-weight: 600; margin: .5rem 0; }
+.answers { display: flex; gap: .6rem; margin: .6rem 0; }
+.answers button { flex: 1; max-width: 10rem; }
+.feedback { min-height: 1.5rem; font-weight: 600; margin: .4rem 0 0; }
+.feedback.good { color: var(--good-text); }
+.feedback.bad { color: var(--bad-text); }
+.why { margin: .2rem 0; }
+.why:empty { display: none; }
+.marks { font-size: 1.1rem; letter-spacing: .15rem; min-height: 1.2rem; margin: .3rem 0; }
+.result { font-size: 1.8rem; font-weight: 700; margin: 2rem 0 .5rem; }

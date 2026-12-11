@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faya Digital Skills</title>
+  <link rel="stylesheet" href="devices/phone.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-screen="learn">
+  <main class="layout">
+    <div class="panel">
+      <!-- Learn: one short page at a time, with the phone beside it to try things on. -->
+      <section id="learn" hidden>
+        <p class="phase-name"><span data-t="phase.learn">Learn</span> · <span id="learn-progress"></span></p>
+        <h1 class="lesson-title" id="learn-title"></h1>
+        <p class="muted small-text" id="learn-best"></p>
+        <div class="learn-text" id="learn-text" tabindex="-1"></div>
+        <p class="muted small-text" data-t="learn_phone_note">Try it on the phone. Nothing you do there changes a real phone.</p>
+        <div class="buttons">
+          <button type="button" class="quiet" id="learn-back" data-t="back">Back</button>
+          <button type="button" id="learn-next" data-t="next_page">Next</button>
+        </div>
+        <p class="skip">
+          <button type="button" class="link" id="learn-skip" data-t="skip_to_check">Skip to the check</button>
+          <button type="button" class="link" id="learn-reset" data-t="reset_phone">Start the phone again</button>
+        </p>
+      </section>
+
+      <!-- Try (practice, not scored) and Check (scored): a task to do on the phone, or a question about it. -->
+      <section id="work" hidden>
+        <div class="bar">
+          <span class="phase-name"><span id="phase"></span> · <span id="progress"></span></span>
+          <button type="button" class="quiet small" id="quit" data-t="back_to_learn">Back to the lesson</button>
+        </div>
+        <p class="muted small-text about" id="phase-about"></p>
+        <h1 class="lesson-title about" id="lesson-title"></h1>
+        <p class="task" id="task" tabindex="-1"></p>
+        <div class="answers" id="answers" hidden>
+          <button type="button" id="answer-scam" data-t="answer.scam">Scam</button>
+          <button type="button" id="answer-safe" data-t="answer.safe">Safe</button>
+        </div>
+        <div class="buttons task-buttons">
+          <button type="button" class="quiet small" id="show-me" data-t="show_me">Show me</button>
+          <button type="button" class="quiet small" id="skip" data-t="skip">Skip</button>
+        </div>
+        <p class="feedback" id="feedback" role="status"></p>
+        <p class="why" id="why"></p>
+        <p class="marks" id="marks" aria-hidden="true"></p>
+        <div class="buttons" id="after" hidden>
+          <button type="button" id="go-on" data-t="next">Next</button>
+        </div>
+      </section>
+
+      <!-- The result of a Check. -->
+      <section id="done" hidden>
+        <p class="result" id="result" role="status"></p>
+        <p id="pass-text"></p>
+        <p id="new-best" data-t="new_best" hidden>A new best!</p>
+        <p id="next-name"></p>
+        <div class="buttons">
+          <button type="button" id="next-lesson" data-t="next_lesson" hidden>Next lesson</button>
+          <button type="button" id="again" data-t="check_again">Do the check again</button>
+          <button type="button" class="quiet" id="relearn" data-t="learn_again">Learn it again</button>
+        </div>
+      </section>
+    </div>
+    <div class="phone-box" id="phone-box"><div id="phone"></div></div>
+  </main>
+  <!-- edugame-config.js and edugame.js are made by "edugame build"; keep these two lines. -->
+  <script src="edugame-config.js"></script>
+  <script src="edugame.js"></script>
+  <script src="devices/icons.js"></script>
+  <script src="devices/phone.js"></script>
+  <script src="devices/apps/messages.js"></script>
+  <script src="devices/apps/browser.js"></script>
+  <script src="devices/apps/settings.js"></script>
+  <script src="devices/apps/pay.js"></script>
+  <script src="lessons.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
