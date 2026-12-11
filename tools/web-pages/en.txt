@@ -1,0 +1,41 @@
+# Real web pages for Faya Digital Skills, in English: one address per line.
+# The "Update web pages" workflow (Actions tab on GitHub) fetches each one, tidies it for the pretend browser
+# (no edit links, navigation boxes, or scripts), and saves it in web/en/. Lines starting with # are notes.
+# Only add pages whose licence lets us share them (Wikipedia, Wiktionary: CC BY-SA). Don't rewrite their words.
+
+# Simple English Wikipedia: its main page, and articles that link to each other
+https://simple.wikipedia.org/wiki/Main_Page
+https://simple.wikipedia.org/wiki/Cassava
+https://simple.wikipedia.org/wiki/Rice
+https://simple.wikipedia.org/wiki/Mango
+https://simple.wikipedia.org/wiki/Palm_oil
+https://simple.wikipedia.org/wiki/Malaria
+https://simple.wikipedia.org/wiki/Mosquito
+https://simple.wikipedia.org/wiki/River
+https://simple.wikipedia.org/wiki/Niger_River
+https://simple.wikipedia.org/wiki/Atlantic_Ocean
+https://simple.wikipedia.org/wiki/Tropical_rainforest
+https://simple.wikipedia.org/wiki/Africa
+https://simple.wikipedia.org/wiki/West_Africa
+https://simple.wikipedia.org/wiki/Sierra_Leone
+https://simple.wikipedia.org/wiki/Ghana
+https://simple.wikipedia.org/wiki/Nigeria
+https://simple.wikipedia.org/wiki/Liberia
+https://simple.wikipedia.org/wiki/Solar_System
+https://simple.wikipedia.org/wiki/Sun
+https://simple.wikipedia.org/wiki/Moon
+https://simple.wikipedia.org/wiki/Earth
+https://simple.wikipedia.org/wiki/Computer
+https://simple.wikipedia.org/wiki/Mobile_phone
+https://simple.wikipedia.org/wiki/Internet
+https://simple.wikipedia.org/wiki/Web_browser
+https://simple.wikipedia.org/wiki/Wikipedia
+https://simple.wikipedia.org/wiki/Association_football
+
+# Simple English Wiktionary: its main page, and a few words to look up
+https://simple.wiktionary.org/wiki/Main_Page
+https://simple.wiktionary.org/wiki/rice
+https://simple.wiktionary.org/wiki/river
+https://simple.wiktionary.org/wiki/computer
+https://simple.wiktionary.org/wiki/browser
+https://simple.wiktionary.org/wiki/mosquito

@@ -145,3 +145,50 @@
 .egd-pc .egd-glow { position: relative; z-index: 3; box-shadow: 0 0 0 3px #ffb300, 0 0 0 6px #000a !important; animation: egd-pc-pulse 1.2s ease-in-out infinite; }
 @keyframes egd-pc-pulse { 50% { box-shadow: 0 0 0 5px #ffb300, 0 0 0 9px #000a; } }
 @media (prefers-reduced-motion: reduce) { .egd-pc .egd-glow { animation: none; } }
+
+/* The web browser: tabs, the address bar, and the page. Pages get one plain look, a bit like reading mode. */
+.egd-pc .egd-pc-browser { display: flex; flex-direction: column; }
+.egd-pc .egd-tabs { display: flex; align-items: flex-end; gap: 0.15rem; flex: none; padding: 0.3rem 0.4rem 0; background: var(--pc-title); overflow: hidden; }
+.egd-pc .egd-tab { display: flex; align-items: center; min-width: 0; max-width: 12rem; flex: 1 1 8rem; border-radius: 0.5rem 0.5rem 0 0; }
+.egd-pc .egd-tab.egd-on { background: var(--pc-bg); }
+.egd-pc .egd-tab-title { flex: 1; min-width: 0; padding: 0.4rem 0.6rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 0.82rem; }
+.egd-pc .egd-tab-close { display: flex; padding: 0.25rem; margin-right: 0.2rem; border-radius: 50%; }
+.egd-pc .egd-tab-close:hover, .egd-pc .egd-tab-new:hover { background: var(--pc-hover); }
+.egd-pc .egd-tab-close svg { width: 0.8rem; height: 0.8rem; }
+.egd-pc .egd-tab-new { flex: none; width: 2rem; height: 2rem; border-radius: 50%; font-size: 1.2rem; text-align: center; }
+.egd-pc .egd-browser-bar { display: flex; align-items: center; gap: 0.2rem; flex: none; padding: 0.3rem 0.4rem; border-bottom: 1px solid var(--pc-line); }
+.egd-pc .egd-addr-box { display: flex; align-items: center; gap: 0.35rem; flex: 1; min-width: 0; padding: 0 0.6rem; border-radius: 1rem; background: var(--pc-surface); border: 1px solid var(--pc-line); }
+.egd-pc .egd-addr-box svg { width: 1rem; height: 1rem; }
+.egd-pc .egd-addr-sign.egd-warn, .egd-pc .egd-addr-label { color: #b3261e; }
+.egd-pc[data-dark] .egd-addr-sign.egd-warn, .egd-pc[data-dark] .egd-addr-label { color: #ffb4ab; }
+.egd-pc .egd-addr-label { flex: none; font-size: 0.78rem; font-weight: 600; }
+.egd-pc .egd-addr-field { flex: 1; min-width: 0; padding: 0.35rem 0; border: 0; background: transparent; color: var(--pc-text); outline: none; }
+.egd-pc .egd-web { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: 0.8rem 1.2rem 1.5rem; background: var(--pc-surface); color: var(--pc-text);
+  user-select: text; -webkit-user-select: text; line-height: 1.5; }
+.egd-pc .egd-web-status { position: absolute; left: 0.3rem; bottom: 0.3rem; max-width: 70%; padding: 0.15rem 0.5rem; border-radius: 0.3rem; background: var(--pc-title);
+  border: 1px solid var(--pc-line); font-size: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+.egd-pc .egd-web-status[hidden] { display: none; }
+.egd-pc .egd-web-page h1 { font-size: 1.5rem; margin: 0.2rem 0 0.6rem; font-weight: 500; font-family: Georgia, "Times New Roman", serif; }
+.egd-pc .egd-web-page h2 { font-size: 1.2rem; margin: 1rem 0 0.4rem; padding-bottom: 0.2rem; border-bottom: 1px solid var(--pc-line); font-weight: 500; font-family: Georgia, "Times New Roman", serif; }
+.egd-pc .egd-web-page h3 { font-size: 1rem; margin: 0.8rem 0 0.3rem; }
+.egd-pc .egd-web-page p { margin: 0.4rem 0 0.6rem; }
+.egd-pc .egd-web-page ul, .egd-pc .egd-web-page ol { margin: 0.3rem 0 0.6rem; padding-left: 1.6rem; }
+.egd-pc .egd-web-page [data-href] { color: var(--pc-accent); text-decoration: underline; cursor: pointer; }
+.egd-pc .egd-web-page img { max-width: 100%; height: auto; }
+.egd-pc .egd-web-page table { border-collapse: collapse; margin: 0.5rem 0; font-size: 0.85rem; }
+.egd-pc .egd-web-page th, .egd-pc .egd-web-page td { padding: 0.2rem 0.4rem; vertical-align: top; text-align: left; }
+.egd-pc .egd-web-page .wikitable th, .egd-pc .egd-web-page .wikitable td { border: 1px solid var(--pc-line); }
+.egd-pc .egd-web-page .infobox { float: right; clear: right; max-width: 45%; margin: 0 0 0.8rem 1rem; border: 1px solid var(--pc-line); background: var(--pc-bg); }
+.egd-pc .egd-web-page .thumb, .egd-pc .egd-web-page figure { float: right; clear: right; max-width: 45%; margin: 0.2rem 0 0.8rem 1rem; font-size: 0.8rem; }
+.egd-pc .egd-web-page .references { font-size: 0.82rem; }
+.egd-pc .egd-web-page footer { clear: both; margin-top: 1.5rem; padding-top: 0.6rem; border-top: 1px solid var(--pc-line); font-size: 0.78rem; color: var(--pc-muted); }
+.egd-pc .egd-web-page input, .egd-pc .egd-web-page textarea { padding: 0.3rem 0.4rem; border: 1px solid var(--pc-line); border-radius: 0.3rem; background: var(--pc-bg); color: var(--pc-text); }
+.egd-pc .egd-web-page button { padding: 0.35rem 0.9rem; border-radius: 0.3rem; background: var(--pc-accent); color: var(--pc-on-accent); cursor: pointer; }
+.egd-pc .egd-web-missing, .egd-pc .egd-web-newtab { max-width: 30rem; margin: 2rem auto; text-align: center; }
+.egd-pc .egd-web-missing-icon svg { width: 3rem; height: 3rem; margin: 0 auto; color: var(--pc-muted); }
+.egd-pc .egd-web-missing h1, .egd-pc .egd-web-newtab-title { font-size: 1.3rem; margin: 0.6rem 0; }
+.egd-pc .egd-web-missing p { margin: 0.4rem 0; color: var(--pc-muted); }
+.egd-pc .egd-web-newtab { display: flex; flex-direction: column; gap: 0.5rem; }
+.egd-pc .egd-web-shortcut { display: flex; flex-direction: column; padding: 0.6rem 0.9rem; border-radius: 0.5rem; border: 1px solid var(--pc-line); text-align: left; }
+.egd-pc .egd-web-shortcut:hover { background: var(--pc-hover); }
+.egd-pc .egd-web-shortcut span { font-size: 0.8rem; color: var(--pc-muted); }

@@ -45,6 +45,8 @@ def act(game, h):
             target.click(button="right", position={"x": box["width"] - 12, "y": box["height"] - 12})
         else:
             target.click(button="right")
+    elif action == "ctrl-click":
+        target.click(modifiers=["Control"])
     elif action == "type":
         target.click()
         target.fill(h["text"])

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.4.0
+
+- **Using a browser**, a lesson on the pretend computer: web addresses, links, Back and Forward, the address bar,
+  secure and not secure pages, and tabs (middle click and Ctrl+click), on real pages from Simple English Wikipedia
+  (Vikidia in French) and an Internet-in-a-Box home page, with the server's copy of Wikipedia.
+- Real web pages: `tools/web-pages` and the "Update web pages" workflow fetch them from their lists, with their
+  licences and credits, into `web/`.
+- Edugame Devices 0.3.0: the computer's web browser.
+- Edugame Kit 0.6.3 (HTML pages in content folders).
+
 ## 0.3.0
 
 - Two lessons on the pretend computer, under Using a computer: **Computer first steps** (the desktop, the app menu,

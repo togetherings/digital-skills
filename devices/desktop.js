@@ -1,7 +1,7 @@
 /*
   Edugame Devices: a pretend computer (a desktop or a laptop) for lessons.
 
-    var pc = EdugameDevices.desktop(element, { t: words, scenario: {...} });
+    var pc = EdugameDevices.desktop(element, { t: words, scenario: {...}, web: {...} });   // web: devices/web.js
     pc.on(function (event, state) { ... });       // everything that happens
     pc.highlight(function (state) { return "menu-button"; });     // "Show me": a ring round what to use
     pc.reset(scenario);
@@ -406,7 +406,7 @@
 
     function context(id) {
       return {
-        t: t, h: h, icon: D.icon, bindItem: bindItem, fs: fs,
+        t: t, h: h, icon: D.icon, bindItem: bindItem, fs: fs, web: opts.web || null,
         data: sc[id] || {},
         settings: function () { return copy(st.settings); },
         set: set,

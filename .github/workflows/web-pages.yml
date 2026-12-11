@@ -1,0 +1,73 @@
+# Fetches the real web pages listed in tools/web-pages/<language>.txt (Wikipedia, Wiktionary, Vikidia ...) and
+# saves them, tidied for the pretend browser, in web/<language>/.
+#
+#   * To add or remove a page: edit tools/web-pages/en.txt (or fr.txt) on GitHub, one address per line. On a
+#     branch, saving the list runs this and adds the pages to the same branch.
+#   * To update every page to its newest version: Actions tab > "Update web pages" > Run workflow. On main, it
+#     opens a pull request with whatever changed, and runs the checks on it.
+#
+# The pages' words are never changed: see tools/web-pages/make.py for what it does tidy.
+name: Update web pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      language:
+        description: "Only this language (en or fr). Leave empty for all."
+        required: false
+        default: ""
+  push:
+    branches-ignore: [main]
+    paths: ["tools/web-pages/**"]
+
+concurrency:
+  group: web-pages-${{ github.ref }}
+
+permissions:
+  contents: write        # to save the pages
+  pull-requests: write   # to open the pull request
+  actions: write         # to run the checks on it
+
+jobs:
+  pages:
+    name: Fetch the pages
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install beautifulsoup4
+      - name: Fetch and tidy the pages
+        run: python tools/web-pages/make.py ${{ inputs.language }}
+      - name: Save them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web
+          if git diff --cached --quiet; then
+            echo "No pages changed." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "Web pages from tools/web-pages"
+          if [ "$BRANCH" != "main" ]; then
+            git push -q origin "HEAD:$BRANCH"
+            echo "The pages are on $BRANCH." | tee -a "$GITHUB_STEP_SUMMARY"
+            NEW="$BRANCH"
+          else
+            NEW="web-pages-${{ github.run_number }}"
+            git push -q origin "HEAD:refs/heads/$NEW"
+            if gh pr create --base main --head "$NEW" --title "Updated web pages" \
+                 --body "The pages in tools/web-pages, fetched again by the Update web pages workflow. Look over the changes, and check the version number and CHANGELOG before merging."; then
+              echo "Opened a pull request from $NEW." | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              # GitHub only lets workflows open pull requests when the repository allows it (Settings > Actions >
+              # General > "Allow GitHub Actions to create and approve pull requests").
+              echo "The pages are on the branch $NEW: open a pull request from it (https://github.com/${{ github.repository }}/compare/main...$NEW)." | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+          # Changes saved by a workflow don't start other workflows by themselves: run the checks on them.
+          gh workflow run build.yml --ref "$NEW" || echo "Run the Build workflow on $NEW to check the pages." | tee -a "$GITHUB_STEP_SUMMARY"

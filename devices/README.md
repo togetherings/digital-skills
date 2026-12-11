@@ -6,7 +6,7 @@ libraries, nothing loaded from other servers, so it works offline, in Kolibri's 
 phones. It lives in Faya Digital Skills for now, and will move to a repository of its own (`edugame-devices`) when a
 second game uses it. Nothing here knows about the lessons.
 
-Version 0.2.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
+Version 0.3.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
 
 ## Using it
 
@@ -126,6 +126,8 @@ navigation: a real phone's edge swipes would leave Kolibri.
 <script src="devices/desktop.js"></script>
 <script src="devices/apps/desktop-files.js"></script>   <!-- Files and the Bin -->
 <script src="devices/apps/desktop-notes.js"></script>   <!-- Notes, Photos, Settings, and games to open -->
+<script src="devices/web.js"></script>                  <!-- before the browser -->
+<script src="devices/apps/desktop-browser.js"></script> <!-- the web browser -->
 ```
 
 ```js
@@ -184,9 +186,45 @@ files, bin }`. `contextMenu` says what the open right-click menu is for: `deskto
 A lesson's hint can say what to do with its target too: `{ target, action: "double" | "right" | "type" | "drag",
 text, enter, to, by }`; the ring goes round the target.
 
+### The web browser
+
+`devices/web.js` and `devices/apps/desktop-browser.js` give the computer a browser: tabs, Back, Forward, Reload,
+Home, and the address bar, with a lock or "Not secure". Links open in the same tab, or in a new one with a middle
+click, Ctrl+click, or the link's right-click menu; the address shows at the bottom while the pointer is on a link.
+
+Pages are plain HTML files, which the game hands over as `opts.web` when it makes the computer:
+
+```js
+web: {
+  has(url),     // is there a page at this address?
+  load(url),    // a Promise of its HTML
+  asset(url),   // the file a picture at this address is in
+  rebase(url)   // optional: [from, to] for a page seen at another address (a server's copy of Wikipedia)
+}
+```
+
+A page is never put in a frame: `EdugameDevices.web.render` parses it with the browser's own parser and keeps only
+headings, paragraphs, lists, tables, links, pictures, and form fields (no scripts, styles, or outside requests), so
+a lesson sees every link and button. `EdugameDevices.web.fileFor(url)` is where a page is kept: its host and path
+(`simple.wikipedia.org/wiki/Cassava`), with `: * ? " < > | \` as `~`. A page the game doesn't have says so.
+
+`scenario.browser = { home, insecure: [hosts that are http], start, shortcuts: [{ title, url }] }` (shortcuts are
+on a new tab). `state().apps.browser` is `{ tabs: [{ url, title }], active, url, canBack, canForward, links }`,
+`links` being the page's links to other pages the game has.
+
+| Event | Details |
+| --- | --- |
+| `page.open` | `{url, tab, found, title, from}`; `from`: `link`, `address`, `back`, `forward`, `reload`, `home`, `shortcut`, `switch`, or `setup` |
+| `link.tap` | `{url, newTab}` |
+| `tab.new` `{tab, from}`, `tab.switch` `{tab}`, `tab.close` `{tab}` | tabs |
+| `page.button` | `{url, id, filled}`: a button on a page (forms never really send) |
+
+Targets: `tab:<n>`, `tab-close:<n>`, `tab-new`, `browser-back`, `browser-forward`, `browser-reload`,
+`browser-home`, `address`, `link:<address>`, `shortcut:<address>`, `ctx:open-link`, `ctx:new-tab`.
+
 ### Apps
 
-`files` (with `bin`, which opens Files at the Bin), `notes`, `photos`, `settings`, and the games `plenty-heaps` and
+`files` (with `bin`, which opens Files at the Bin), `browser`, `notes`, `photos`, `settings`, and the games `plenty-heaps` and
 `bobo-na-mi`. Another game adds its own with `EdugameDevices.registerDesktopApp({ id, name, icon, color, width,
 height, open(ctx, args) })`; `ctx` has `t`, `h`, `icon`, `bindItem` (clicks, double-clicks, and right-clicks done
 any way), `fs`, `settings()`, `set`, `emit`, `render`, `open`, `menu(x, y, for, items)`, `dialog({ text, field,

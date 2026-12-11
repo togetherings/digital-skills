@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.digital-skills",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "languages": [
     "en",
     "fr"
@@ -52,7 +52,8 @@
         "pointer-middle": "pp.level_middle",
         "pointer-mixed": "pp.level_mixed",
         "computer-first-steps": "lesson.computer-first-steps",
-        "files-and-folders": "lesson.files-and-folders"
+        "files-and-folders": "lesson.files-and-folders",
+        "using-a-browser": "lesson.using-a-browser"
       },
       "total": {
         "label": "all_lessons_board",
@@ -75,7 +76,10 @@
         "menu": {
           "group": "phones"
         }
-      }
+      },
+      "exclude": [
+        "web/*"
+      ]
     },
     {
       "id": "mouse-practice",
@@ -86,7 +90,10 @@
         "menu": {
           "group": "computers"
         }
-      }
+      },
+      "exclude": [
+        "web/*"
+      ]
     },
     {
       "id": "computer-first-steps",
@@ -97,7 +104,10 @@
         "menu": {
           "group": "computers"
         }
-      }
+      },
+      "exclude": [
+        "web/*"
+      ]
     },
     {
       "id": "files-and-folders",
@@ -105,6 +115,20 @@
       "description": "lesson.files-and-folders.about",
       "config": {
         "lesson": "files-and-folders",
+        "menu": {
+          "group": "computers"
+        }
+      },
+      "exclude": [
+        "web/*"
+      ]
+    },
+    {
+      "id": "using-a-browser",
+      "title": "lesson.using-a-browser",
+      "description": "lesson.using-a-browser.about",
+      "config": {
+        "lesson": "using-a-browser",
         "menu": {
           "group": "computers"
         }
@@ -119,7 +143,10 @@
         "menu": {
           "group": "safety"
         }
-      }
+      },
+      "exclude": [
+        "web/*"
+      ]
     }
   ],
   "exclude": [
@@ -131,7 +158,8 @@
     "kolibri-screenshots/*",
     "games-page-screenshots/*",
     "devices/README.md",
-    "devices/CHANGELOG.md"
+    "devices/CHANGELOG.md",
+    "tools/*"
   ],
   "authors": [
     "togetherings"
@@ -156,5 +184,8 @@
       ],
       "numbers": "card"
     }
-  }
+  },
+  "content": [
+    "web"
+  ]
 }

@@ -1,0 +1,40 @@
+# Real web pages for Faya Digital Skills, in French: one address per line.
+# The "Update web pages" workflow (Actions tab on GitHub) fetches each one, tidies it for the pretend browser
+# (no edit links, navigation boxes, or scripts), and saves it in web/fr/. Lines starting with # are notes.
+# Only add pages whose licence lets us share them (Vikidia, Wiktionnaire: CC BY-SA). Don't rewrite their words.
+
+# Vikidia, the encyclopedia for 8 to 13 year olds: its main page, and articles that link to each other
+https://fr.vikidia.org/wiki/Vikidia:Accueil
+https://fr.vikidia.org/wiki/Manioc
+https://fr.vikidia.org/wiki/Riz
+https://fr.vikidia.org/wiki/Mangue
+https://fr.vikidia.org/wiki/Huile_de_palme
+https://fr.vikidia.org/wiki/Paludisme
+https://fr.vikidia.org/wiki/Moustique
+https://fr.vikidia.org/wiki/Rivière
+https://fr.vikidia.org/wiki/Niger_(fleuve)
+https://fr.vikidia.org/wiki/Océan_Atlantique
+https://fr.vikidia.org/wiki/Forêt_tropicale
+https://fr.vikidia.org/wiki/Afrique
+https://fr.vikidia.org/wiki/Afrique_de_l'Ouest
+https://fr.vikidia.org/wiki/Sierra_Leone
+https://fr.vikidia.org/wiki/Ghana
+https://fr.vikidia.org/wiki/Nigeria
+https://fr.vikidia.org/wiki/Liberia
+https://fr.vikidia.org/wiki/Système_solaire
+https://fr.vikidia.org/wiki/Soleil
+https://fr.vikidia.org/wiki/Lune
+https://fr.vikidia.org/wiki/Terre
+https://fr.vikidia.org/wiki/Ordinateur
+https://fr.vikidia.org/wiki/Téléphone_portable
+https://fr.vikidia.org/wiki/Internet
+https://fr.vikidia.org/wiki/Navigateur_web
+https://fr.vikidia.org/wiki/Wikipédia
+https://fr.vikidia.org/wiki/Football
+
+# Wiktionnaire (French Wiktionary): a few words to look up
+https://fr.wiktionary.org/wiki/manioc
+https://fr.wiktionary.org/wiki/rivière
+https://fr.wiktionary.org/wiki/ordinateur
+https://fr.wiktionary.org/wiki/navigateur
+https://fr.wiktionary.org/wiki/moustique
