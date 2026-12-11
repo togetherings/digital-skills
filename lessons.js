@@ -331,5 +331,65 @@
     ]
   };
 
-  window.DS_LESSONS = [FIRST_STEPS, SCAM, COMPUTER_FIRST_STEPS, FILES];
+  // ------------------------------------------------------------------ Using a browser (the computer's browser)
+  // Addresses are words (lang/): the pages are in each language's own sites (Simple English Wikipedia, Vikidia).
+
+  function addr(key) { return window.EdugameDevices.web.normal(w(key), null, ["box.lan"]); }
+  function browserComputer(t) {
+    return computer(t, {
+      icons: ["files", "notes", "browser", "settings", "bin"],
+      browser: { home: "http://box.lan/home", insecure: ["box.lan"],
+                 shortcuts: [{ title: "Internet-in-a-Box", url: "http://box.lan/home" }, { title: t("ub.wiki_name"), url: t("ub.addr_main") }] }
+    });
+  }
+  function browserOpen(then) {
+    return function (s) {
+      var b = win(s, "browser");
+      if (!b) return { target: "icon:browser", action: "double" };
+      if (s.contextMenu) return s.contextMenu === "link" ? "ctx:new-tab" : null;
+      if (b.min || s.focus !== "browser") return "task:browser";
+      return then(s, s.apps.browser);
+    };
+  }
+  function host(url) { return String(url || "").split("/")[2]; }
+  function aLink(b) {          // a link on the page to another page of the same site that's here
+    var mine = (b.links || []).filter(function (l) { return host(l) === host(b.url) && l !== b.url; });
+    return mine[0] || (b.links || [])[0];
+  }
+
+  var BROWSER = {
+    id: "using-a-browser", group: "computers", device: "desktop",
+    learn: ["ub.learn_1", "ub.learn_2", "ub.learn_3", "ub.learn_4", "ub.learn_5"],
+    demo: browserComputer,
+    "try": [
+      { say: "ub.try_open", scenario: browserComputer, done: function (e) { return e.type === "app.open" && e.app === "browser"; },
+        hint: function () { return { target: "icon:browser", action: "double" }; } },
+      { say: "ub.try_wiki", done: function (e) { return e.type === "page.open" && e.url === addr("ub.addr_main"); },
+        hint: browserOpen(function (s, b) { return b.url !== "http://box.lan/home" ? "browser-home" : "link:" + addr("ub.addr_main"); }) },
+      { say: "ub.try_back", done: function (e) { return e.type === "page.open" && e.from === "back"; }, hint: browserOpen(function () { return "browser-back"; }) },
+      { say: "ub.try_tab", done: function (e) { return e.type === "tab.new" && e.from === "button"; }, hint: browserOpen(function () { return "tab-new"; }) }
+    ],
+    check: [
+      { say: "ub.check_open", scenario: browserComputer, done: function (e) { return e.type === "app.open" && e.app === "browser"; },
+        hint: function (s) { return s.menu ? "menu-app:browser" : { target: "icon:browser", action: "double" }; } },
+      { say: "ub.check_wiki", done: function (e) { return e.type === "page.open" && e.url === addr("ub.addr_main"); },
+        hint: browserOpen(function (s, b) { return b.url !== "http://box.lan/home" ? "browser-home" : "link:" + addr("ub.addr_main"); }) },
+      { say: "ub.check_back", done: function (e) { return e.type === "page.open" && e.from === "back" && e.url === "http://box.lan/home"; },
+        hint: browserOpen(function (s, b) { return b.url === "http://box.lan/home" ? "browser-forward" : "browser-back"; }) },
+      { say: "ub.check_address", done: function (e) { return e.type === "page.open" && e.from === "address" && e.url === addr("ub.addr_article"); },
+        hint: browserOpen(function () { return { target: "address", action: "type", text: w("ub.addr_article"), enter: true }; }) },
+      { say: "ub.check_link", done: function (e, s) { return e.type === "page.open" && e.from === "link" && e.found && host(e.url) === host(addr("ub.addr_article")); },
+        hint: browserOpen(function (s, b) { return b.url !== addr("ub.addr_article") ? { target: "address", action: "type", text: w("ub.addr_article"), enter: true } : "link:" + aLink(b); }) },
+      { say: "ub.check_back_article", done: function (e) { return e.type === "page.open" && e.from === "back" && e.url === addr("ub.addr_article"); },
+        hint: browserOpen(function (s, b) { return b.url === addr("ub.addr_article") ? "browser-forward" : "browser-back"; }) },
+      { say: "ub.check_new_tab", done: function (e) { return e.type === "link.tap" && e.newTab; },
+        hint: browserOpen(function (s, b) { return { target: "link:" + aLink(b), action: "ctrl-click" }; }) },
+      { say: "ub.check_switch", done: function (e, s) { return e.type === "tab.switch" && e.tab === s.apps.browser.tabs.length - 1; },
+        hint: browserOpen(function (s, b) { return "tab:" + (b.tabs.length - 1); }) },
+      { say: "ub.check_close", done: function (e) { return e.type === "tab.close"; },
+        hint: browserOpen(function (s, b) { return "tab-close:" + b.active; }) }
+    ]
+  };
+
+  window.DS_LESSONS = [FIRST_STEPS, SCAM, COMPUTER_FIRST_STEPS, FILES, BROWSER];
 })();

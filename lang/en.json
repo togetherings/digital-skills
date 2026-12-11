@@ -67,7 +67,18 @@
       "Price list",
       "Football poster",
       "Old timetable",
-      "Letter to Aminata"
+      "Letter to Aminata",
+      "Forward",
+      "Reload",
+      "Browser",
+      "Open link in new tab"
+    ],
+    "Websites": [
+      "Wikipedia",
+      "Wiktionary",
+      "Internet-in-a-Box",
+      "Kolibri",
+      "Vikidia"
     ]
   },
   "_notes": {
@@ -79,7 +90,9 @@
     "sc.pay_balance": "Money: KL is the kola, a made-up currency. Write amounts as this language writes them (KL 412 in English).",
     "answer.scam": "Answer buttons: the message or page is a scam (a trick to get money, a PIN, or an account).",
     "answer.safe": "Answer buttons: the message or page is safe, not a scam.",
-    "devices.phone.pin_count": "For screen readers, on the PIN screen: how many digits are typed so far."
+    "devices.phone.pin_count": "For screen readers, on the PIN screen: how many digits are typed so far.",
+    "ub.addr_main": "An address, not words: the main page of this language's encyclopedia, as an Internet-in-a-Box server keeps it. Each language uses its own encyclopedia (English: Simple English Wikipedia; French: Vikidia), and tools/web-pages/<language>.txt must list its pages.",
+    "ub.addr_article": "An address learners type: an article in this language's encyclopedia that's in tools/web-pages/<language>.txt."
   },
   "title": "Faya Digital Skills",
   "description": "Learn to use phones and computers, step by step, on a pretend phone: first steps, and spotting scams.",
@@ -522,5 +535,41 @@
   "devices.notes.dont_save": "Don't save",
   "devices.notes.unsaved": "Save the changes to \"{name}\"?",
   "devices.photos.none": "Open a picture from Files.",
-  "reset_pc": "Start the computer again"
+  "reset_pc": "Start the computer again",
+  "lesson.using-a-browser": "Using a browser",
+  "lesson.using-a-browser.about": "Web addresses, links, Back and Forward, the address bar, secure pages, and tabs, on real pages from Wikipedia.",
+  "ub.wiki_name": "Wikipedia",
+  "ub.addr_main": "http://box.lan/kiwix/content/wikipedia_en_simple_all/A/Main_Page",
+  "ub.addr_article": "simple.wikipedia.org/wiki/Cassava",
+  "ub.learn_1": "A **web browser** shows **web pages**. Every page has an **address** at the top, like simple.wikipedia.org/wiki/Cassava. The part before the first / is the **website**; the rest says which page on it.\n\nSome websites are on the **internet**. Others are on a **server** near you, like an **Internet-in-a-Box**, and work without the internet. Its home page here is an example: a real one may look different.",
+  "ub.learn_2": "Words in a different colour, often underlined, are **links**. The pointer turns into a hand on them, and the bottom corner shows where they go. Click one to open its page.\n\n[back] **Back** goes to the page before, and **Forward** goes ahead again. **Reload** loads the page again, and **Home** goes to the home page.",
+  "ub.learn_3": "To go to an address, click the **address bar**, type the address, and press **Enter**.\n\nA **lock** means the connection to the website is private (**https**). **Not secure** means it isn't (**http**). That's normal for a server near you, but never type a password on a page that isn't secure.",
+  "ub.learn_4": "**Tabs** keep several pages open at once, along the top. **+** opens a new tab, clicking a tab switches to it, and its **×** closes it.\n\nTo open a link in a new tab, **middle-click** it, or hold **Ctrl** and click it. A link's right-click menu has Open link in new tab too. On a real computer, Ctrl+T opens a tab and Ctrl+W closes one; here, use the buttons.",
+  "ub.learn_5": "An Internet-in-a-Box keeps **copies** of websites like Wikipedia, at its own addresses (box.lan/kiwix/...). They show the same pages as the real website.\n\n**Wikipedia** is an encyclopedia anyone can write and correct. The **references** at the bottom of an article say where its facts come from. If a page isn't here, the browser says so: this pretend computer only has the pages this lesson needs.",
+  "ub.try_open": "Open the web browser.",
+  "ub.try_wiki": "On the Internet-in-a-Box page, open Wikipedia.",
+  "ub.try_back": "Go back with the Back button.",
+  "ub.try_tab": "Open a new tab with the + button.",
+  "ub.check_open": "Open the web browser.",
+  "ub.check_wiki": "On the Internet-in-a-Box page, open Wikipedia.",
+  "ub.check_back": "Go back to the Internet-in-a-Box page.",
+  "ub.check_address": "Type simple.wikipedia.org/wiki/Cassava in the address bar, and press Enter.",
+  "ub.check_link": "In the article, click a link to another article.",
+  "ub.check_back_article": "Go back to the article you were reading.",
+  "ub.check_new_tab": "Open a link in a new tab: middle-click it, or hold Ctrl and click it.",
+  "ub.check_switch": "Switch to the new tab.",
+  "ub.check_close": "Close the tab you're on.",
+  "devices.browser.new_tab": "New tab",
+  "devices.browser.tabs": "Tabs",
+  "devices.browser.close_tab": "Close {title}",
+  "devices.browser.back": "Back",
+  "devices.browser.forward": "Forward",
+  "devices.browser.reload": "Reload",
+  "devices.browser.home": "Home page",
+  "devices.browser.missing_title": "This page isn't here",
+  "devices.browser.missing": "{url} isn't on this pretend computer.",
+  "devices.browser.missing_why": "It only has the pages this lesson needs. A real computer without the internet would say \"No internet\".",
+  "devices.browser.opened_in_tab": "Opened in a new tab",
+  "devices.browser.open_link": "Open link",
+  "devices.browser.open_link_tab": "Open link in new tab"
 }

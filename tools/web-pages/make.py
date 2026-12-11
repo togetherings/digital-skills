@@ -200,7 +200,7 @@ def tidy(text_html, host, lang, pages):
             img.decompose()                       # small icons (flags, symbols): their words stay
             why["icon"] += 1
             continue
-        if not src.startswith("https://upload.wikimedia.org/") or src.split("?")[0].endswith(".svg"):
+        if not re.match(r"https://(upload|thumb)\.wikimedia\.org/", src) or src.split("?")[0].endswith(".svg"):
             why["not a copy we can keep"] += 1
             if why["not a copy we can keep"] <= 2:
                 print("     picture left out: %s" % src[:120])

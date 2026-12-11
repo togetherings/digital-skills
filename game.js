@@ -13,11 +13,38 @@
   var lesson = null, page = 0, phase = "learn", items = [], index = 0, item = null;
   var points = 0, marks = [], hinted = false, over = false, results = {}, last = null;
 
+  // The web the devices' browsers see: the pages in web/<language>/ (content files: real pages fetched by
+  // tools/web-pages, and our own). An Internet-in-a-Box server's Kiwix keeps copies of Wikipedia and Wiktionary at
+  // its own addresses: they show the same pages (MIRRORS, local address -> real one).
+  var MIRRORS = [
+    ["http://box.lan/kiwix/content/wikipedia_en_simple_all/A/", "https://simple.wikipedia.org/wiki/"],
+    ["http://box.lan/kiwix/content/wiktionary_en_simple_all/A/", "https://simple.wiktionary.org/wiki/"],
+    ["http://box.lan/kiwix/content/vikidia_fr_all/A/", "https://fr.vikidia.org/wiki/"],
+    ["http://box.lan/kiwix/content/wiktionary_fr_all/A/", "https://fr.wiktionary.org/wiki/"]
+  ];
+  var web = {
+    files: function () { return (EduGame.config && EduGame.config.content) || []; },
+    folder: function () { var l = EduGame.language(); return l && l.indexOf("fr") === 0 ? "web/fr/" : "web/en/"; },
+    real: function (url) {
+      for (var i = 0; i < MIRRORS.length; i++) if (url.indexOf(MIRRORS[i][0]) === 0) return MIRRORS[i][1] + url.slice(MIRRORS[i][0].length);
+      return url;
+    },
+    file: function (url) { return web.folder() + EdugameDevices.web.fileFor(web.real(url).split("#")[0]) + ".html"; },
+    has: function (url) { return web.files().indexOf(web.file(url)) >= 0; },
+    load: function (url) { return EduGame.load(web.file(url)); },
+    asset: function (url) { return encodeURI(web.folder() + EdugameDevices.web.fileFor(url)); },
+    // Links on a page seen through a mirror stay on the mirror, as Kiwix's do.
+    rebase: function (url) {
+      for (var i = 0; i < MIRRORS.length; i++) if (url.indexOf(MIRRORS[i][0]) === 0) return [MIRRORS[i][1], MIRRORS[i][0]];
+      return null;
+    }
+  };
+
   // The phone and the computer, made when a lesson first needs one. Their words are under "devices." in lang/.
   var devices = {}, device = null;
   function use(kind) {
     if (!devices[kind]) {
-      devices[kind] = kind === "desktop" ? EdugameDevices.desktop($("pc"), { t: t }) : EdugameDevices.phone($("phone"), { t: t });
+      devices[kind] = kind === "desktop" ? EdugameDevices.desktop($("pc"), { t: t, web: web }) : EdugameDevices.phone($("phone"), { t: t });
       devices[kind].on(onPhone);
     }
     device = devices[kind];
