@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.digital-skills",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "languages": [
     "en",
     "fr"
@@ -41,7 +41,12 @@
     "boards": {
       "label": "lesson_label",
       "names": {
-        "phone-first-steps": "lesson.phone-first-steps",
+        "kinds-of-phones": "lesson.kinds-of-phones",
+        "home-screen-and-buttons": "lesson.home-screen-and-buttons",
+        "kinds-of-computers": "lesson.kinds-of-computers",
+        "desktop-and-windows": "lesson.desktop-and-windows",
+        "files-on-a-computer": "lesson.files-on-a-computer",
+        "using-a-browser": "lesson.using-a-browser",
         "scam-or-not": "lesson.scam-or-not",
         "touch-tap": "tp.level_tap",
         "touch-double-tap": "tp.level_double_tap",
@@ -58,10 +63,7 @@
         "pointer-drag": "pp.level_drag",
         "pointer-scroll": "pp.level_scroll",
         "pointer-middle": "pp.level_middle",
-        "pointer-mixed": "pp.level_mixed",
-        "computer-first-steps": "lesson.computer-first-steps",
-        "files-and-folders": "lesson.files-and-folders",
-        "using-a-browser": "lesson.using-a-browser"
+        "pointer-mixed": "pp.level_mixed"
       },
       "total": {
         "label": "all_lessons_board",
@@ -76,9 +78,23 @@
   },
   "packages": [
     {
-      "id": "touch-practice",
-      "title": "lesson.touch-practice",
-      "description": "lesson.touch-practice.about",
+      "id": "kinds-of-phones",
+      "title": "lesson.kinds-of-phones",
+      "description": "lesson.kinds-of-phones.about",
+      "config": {
+        "lesson": "kinds-of-phones",
+        "menu": {
+          "group": "phones"
+        }
+      },
+      "exclude": [
+        "web/*"
+      ]
+    },
+    {
+      "id": "touch-screens",
+      "title": "lesson.touch-screens",
+      "description": "lesson.touch-screens.about",
       "config": {
         "practice": "touch",
         "menu": {
@@ -90,11 +106,11 @@
       ]
     },
     {
-      "id": "phone-first-steps",
-      "title": "lesson.phone-first-steps",
-      "description": "lesson.phone-first-steps.about",
+      "id": "home-screen-and-buttons",
+      "title": "lesson.home-screen-and-buttons",
+      "description": "lesson.home-screen-and-buttons.about",
       "config": {
-        "lesson": "phone-first-steps",
+        "lesson": "home-screen-and-buttons",
         "menu": {
           "group": "phones"
         }
@@ -104,9 +120,23 @@
       ]
     },
     {
-      "id": "mouse-practice",
-      "title": "lesson.mouse-practice",
-      "description": "lesson.mouse-practice.about",
+      "id": "kinds-of-computers",
+      "title": "lesson.kinds-of-computers",
+      "description": "lesson.kinds-of-computers.about",
+      "config": {
+        "lesson": "kinds-of-computers",
+        "menu": {
+          "group": "computers"
+        }
+      },
+      "exclude": [
+        "web/*"
+      ]
+    },
+    {
+      "id": "mouse-and-touchpad",
+      "title": "lesson.mouse-and-touchpad",
+      "description": "lesson.mouse-and-touchpad.about",
       "config": {
         "practice": "pointer",
         "menu": {
@@ -118,11 +148,11 @@
       ]
     },
     {
-      "id": "computer-first-steps",
-      "title": "lesson.computer-first-steps",
-      "description": "lesson.computer-first-steps.about",
+      "id": "desktop-and-windows",
+      "title": "lesson.desktop-and-windows",
+      "description": "lesson.desktop-and-windows.about",
       "config": {
-        "lesson": "computer-first-steps",
+        "lesson": "desktop-and-windows",
         "menu": {
           "group": "computers"
         }
@@ -132,11 +162,11 @@
       ]
     },
     {
-      "id": "files-and-folders",
-      "title": "lesson.files-and-folders",
-      "description": "lesson.files-and-folders.about",
+      "id": "files-on-a-computer",
+      "title": "lesson.files-on-a-computer",
+      "description": "lesson.files-on-a-computer.about",
       "config": {
-        "lesson": "files-and-folders",
+        "lesson": "files-on-a-computer",
         "menu": {
           "group": "computers"
         }
@@ -181,7 +211,8 @@
     "games-page-screenshots/*",
     "devices/README.md",
     "devices/CHANGELOG.md",
-    "tools/*"
+    "tools/*",
+    "docs/*"
   ],
   "authors": [
     "togetherings"

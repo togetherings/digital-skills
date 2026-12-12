@@ -15,7 +15,7 @@
 (function () {
   "use strict";
 
-  // ------------------------------------------------------------------ Phone first steps
+  // ------------------------------------------------------------------ Home screen and buttons
 
   function firstSteps(t, extra) {
     var s = {
@@ -56,7 +56,7 @@
   }
 
   var FIRST_STEPS = {
-    id: "phone-first-steps", group: "phones", next: "scam-or-not",
+    id: "home-screen-and-buttons", group: "phones", next: "kinds-of-computers",
     steps: [
       { learn: "fs.learn_1", scenario: firstSteps, tasks: [] },
       { learn: "fs.learn_2", scenario: firstSteps, tasks: [
@@ -222,7 +222,7 @@
   function withFiles(t) { return computer(t, { open: [{ app: "files" }] }); }
 
   var COMPUTER_FIRST_STEPS = {
-    id: "computer-first-steps", group: "computers", device: "desktop", next: "files-and-folders",
+    id: "desktop-and-windows", group: "computers", device: "desktop", next: "files-on-a-computer",
     steps: [
       { learn: "cf.learn_1", scenario: computer, tasks: [
         { say: "cf.try_select", done: function (e) { return e.type === "icon.select" && e.app === "notes"; }, hint: function () { return "icon:notes"; } }] },
@@ -310,7 +310,7 @@
   }
 
   var FILES = {
-    id: "files-and-folders", group: "computers", device: "desktop",
+    id: "files-on-a-computer", group: "computers", device: "desktop", next: "using-a-browser",
     steps: [
       { learn: "ff.learn_1", scenario: inFiles, tasks: [] },
       { learn: "ff.learn_2", scenario: inFiles, tasks: [
@@ -463,7 +463,7 @@
   function lastTab(b) { return b.tabs.length - 1; }
 
   var BROWSER = {
-    id: "using-a-browser", group: "internet", device: "either",
+    id: "using-a-browser", group: "internet", device: "either", next: "scam-or-not",
     steps: [
       { learn: "ub.learn_1", scenario: browserDevice(null), tasks: [
         { say: "ub.try_open", done: function (e) { return e.type === "app.open" && e.app === "browser"; }, hint: openBrowser }] },
@@ -498,5 +498,87 @@
     ]
   };
 
-  window.DS_LESSONS = [FIRST_STEPS, SCAM, COMPUTER_FIRST_STEPS, FILES, BROWSER];
+  // ------------------------------------------------------------------ Kinds of phones, and Kinds of computers
+  // Questions with pictures (pictures.js) or words to choose from, and a look at the device's About page.
+
+  function pick(say, pics, right, why) {
+    return { say: say, ask: { choices: pics.map(function (p) { return { id: p, pic: p }; }), right: right, why: why } };
+  }
+  function choose(say, ids, right, why) {
+    return { say: say, ask: { choices: ids.map(function (id) { return { id: id, label: "kind.a_" + id }; }), right: right, why: why } };
+  }
+  function homePhone(t) { return firstSteps(t, { locked: false, notifications: [] }); }
+  var phoneAbout = {
+    say: "kp.try_about", done: function (e) { return e.type === "settings.page" && e.page === "about"; },
+    hint: function (s) {
+      if (s.app !== "settings" || s.view !== "app") return s.view === "home" || s.view === "drawer" ? "app:settings" : "nav:home";
+      if (s.appState && s.appState.page === "about") return null;
+      return s.appState && s.appState.page ? "app-back" : "settings:about";
+    }
+  };
+
+  var KINDS_OF_PHONES = {
+    id: "kinds-of-phones", group: "phones", next: "touch-screens",
+    steps: [
+      { learn: "kp.learn_1", pictures: ["smartphone", "feature", "basic"], scenario: homePhone, tasks: [
+        pick("kp.try_smartphone", ["feature", "smartphone", "basic"], "smartphone", "kp.why_smartphone")] },
+      { learn: "kp.learn_2", scenario: homePhone, tasks: [
+        choose("kp.try_codes", ["only_smartphones", "every_phone", "only_basic"], "every_phone", "kp.why_codes")] },
+      { learn: "kp.learn_3", pictures: ["tablet", "smartphone"], scenario: homePhone, tasks: [
+        pick("kp.try_tablet", ["smartphone", "feature", "tablet"], "tablet", "kp.why_tablet"),
+        choose("kp.try_tablet_unit", ["yes_most", "no_none"], "yes_most", "kp.why_tablet_unit")] },
+      { learn: "kp.learn_4", scenario: homePhone, tasks: [
+        phoneAbout,
+        choose("kp.try_system", ["android", "ios", "kaios"], "android", "kp.why_system")] }
+    ],
+    check: [
+      pick("kp.check_basic", ["smartphone", "basic", "tablet"], "basic", "kp.why_basic"),
+      pick("kp.check_feature", ["basic", "smartphone", "feature"], "feature", "kp.why_feature"),
+      pick("kp.check_tablet", ["tablet", "feature", "smartphone"], "tablet", "kp.why_tablet"),
+      choose("kp.check_sms", ["only_smartphones", "only_feature", "every_phone"], "every_phone", "kp.why_sms"),
+      choose("kp.check_no_sim", ["calls_codes", "apps_wifi"], "apps_wifi", "kp.why_no_sim"),
+      { say: "kp.check_about", scenario: homePhone, done: phoneAbout.done, hint: phoneAbout.hint },
+      choose("kp.check_system", ["kaios", "android", "ios"], "android", "kp.why_system"),
+      choose("kp.check_maker", ["android", "own_system"], "android", "kp.why_maker")
+    ]
+  };
+
+  var pcAbout = {
+    say: "kc.try_about", done: function (e) { return e.type === "settings.page" && e.page === "about"; },
+    hint: function (s) {
+      var set = win(s, "settings");
+      if (!set) return s.menu ? "menu-app:settings" : { target: "icon:settings", action: "double" };
+      if (set.min || s.focus !== "settings") return "task:settings";
+      return "settings:about";
+    }
+  };
+
+  var KINDS_OF_COMPUTERS = {
+    id: "kinds-of-computers", group: "computers", device: "desktop", next: "mouse-and-touchpad",
+    steps: [
+      { learn: "kc.learn_1", pictures: ["desktop", "allinone"], scenario: computer, tasks: [
+        pick("kc.try_desktop", ["laptop", "desktop", "server"], "desktop", "kc.why_desktop")] },
+      { learn: "kc.learn_2", pictures: ["laptop"], scenario: computer, tasks: [
+        pick("kc.try_laptop", ["allinone", "minipc", "laptop"], "laptop", "kc.why_laptop")] },
+      { learn: "kc.learn_3", pictures: ["minipc", "server"], scenario: computer, tasks: [
+        pick("kc.try_minipc", ["minipc", "desktop", "tablet"], "minipc", "kc.why_minipc"),
+        choose("kc.try_server", ["laptop", "server", "tablet"], "server", "kc.why_server")] },
+      { learn: "kc.learn_4", scenario: computer, tasks: [
+        pcAbout,
+        choose("kc.try_system", ["windows", "linux", "macos"], "linux", "kc.why_system")] }
+    ],
+    check: [
+      pick("kc.check_laptop", ["laptop", "tablet", "desktop"], "laptop", "kc.why_laptop"),
+      pick("kc.check_allinone", ["desktop", "allinone", "laptop"], "allinone", "kc.why_allinone"),
+      pick("kc.check_minipc", ["server", "smartphone", "minipc"], "minipc", "kc.why_minipc"),
+      pick("kc.check_server", ["desktop", "server", "minipc"], "server", "kc.why_server_pic"),
+      choose("kc.check_battery", ["desktop", "laptop", "server"], "laptop", "kc.why_battery"),
+      choose("kc.check_serves", ["minipc_only", "server", "laptop"], "server", "kc.why_server"),
+      { say: "kc.check_about", scenario: computer, done: pcAbout.done, hint: pcAbout.hint },
+      choose("kc.check_system", ["macos", "windows", "linux"], "linux", "kc.why_system"),
+      choose("kc.check_pi", ["windows", "linux", "macos"], "linux", "kc.why_pi")
+    ]
+  };
+
+  window.DS_LESSONS = [KINDS_OF_PHONES, FIRST_STEPS, KINDS_OF_COMPUTERS, COMPUTER_FIRST_STEPS, FILES, BROWSER, SCAM];
 })();

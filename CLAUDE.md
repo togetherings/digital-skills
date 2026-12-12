@@ -20,6 +20,9 @@
 
 ## Faya Digital Skills
 
+- **docs/DESIGN.md is the course plan**: the units, every lesson in order (done, planned, proposed), and the
+  decisions behind them. Read it before adding or changing a lesson, and change it with the lessons. Package ids
+  follow lesson names, and may change until the first full release (no need to keep old saves).
 - Each lesson is a package: `lessons.js` says what it teaches and practises, a page at a time (`steps`: each Learn
   page with its own tasks, tried right there on the same page), and what it checks (Check), with word keys only.
   Keep each page's tasks about that page. `game.js` runs it on the phone, on the computer (`device: "desktop"`), or
@@ -44,7 +47,7 @@
   `tools/web-pages/` (the "Update web pages" workflow runs `make.py`; this workspace can't reach the sites): never
   edit their words, and only list pages whose licence lets us share them. Pages written by hand have no
   `<meta name="generator">`, so the tool leaves them alone. Packages other than Using a browser leave `web/` out.
-- `practice/` is Mouse and touchpad practice and Touch practice: `pointer-practice.js` is the game (no edugame.js,
+- `practice/` is the Mouse and touchpad and Touch screens lessons: `pointer-practice.js` is the game (no edugame.js,
   so others can use it; words under `pp.`, and `tp.` for touch), `practice.js` runs it as the package whose config
   has `practice: "pointer"` or `practice: "touch"`. It counts
   outcomes, never which device or method did them: never ask for a particular button, finger, or direction.

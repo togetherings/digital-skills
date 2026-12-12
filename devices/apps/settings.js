@@ -1,6 +1,7 @@
 /*
   Edugame Devices: Settings, and the apps that are only there to be found and opened.
-  Settings pages: Network and internet (Wi-Fi, mobile data, airplane mode), Display (dark theme), About phone.
+  Settings pages: Network and internet (Wi-Fi, mobile data, airplane mode), Display (dark theme), About phone (the
+  device's name, its Android version, and the maker's look: scenario.deviceName, android, makerLook).
   Events: settings.page {page}, setting.change {key, value} (from the phone).
 */
 (function () {
@@ -58,7 +59,9 @@
           ]));
         });
         if (page === "about") {
-          [["devices.settings.device_name", ctx.scenario.deviceName || "Faya A1"], ["devices.settings.system", "Faya OS 0.1"],
+          // Like most phones: Android underneath, with the phone maker's own look on top (Faya UI here).
+          [["devices.settings.device_name", ctx.scenario.deviceName || "Faya A1"], ["devices.settings.android", ctx.scenario.android || "14"],
+           ["devices.settings.maker_look", ctx.scenario.makerLook || "Faya UI 2"],
            ["devices.settings.network_name", ctx.scenario.network]].forEach(function (r) {
             rows.appendChild(h("div", { "class": "egd-row egd-info" }, [h("span", { "class": "egd-row-text" }, [h("strong", { text: t(r[0]) }), h("span", { text: r[1] })])]));
           });

@@ -92,7 +92,7 @@ CONTRAST = """() => {
 def check_languages(page, server_for, shots):
     """Each language opens on the lesson's first Learn page, the page says which it is, and it fits a phone."""
     for code in GAME.languages:
-        game = open_lesson(page, server_for, "phone-first-steps", lang=code)
+        game = open_lesson(page, server_for, "home-screen-and-buttons", lang=code)
         assert game.js("document.documentElement.lang") == code, code
         shot(page, shots, "learn-%s" % code)
         page.set_viewport_size({"width": 390, "height": 800})
@@ -136,7 +136,7 @@ def check_themes(page, server_for, shots):
     """Every word on the page and on the pretend phone stands out from what's behind it (4.5:1): the page in both
     of its themes, and the phone in both of its own."""
     for theme in ("light", "dark"):
-        game = open_lesson(page, server_for, "phone-first-steps")
+        game = open_lesson(page, server_for, "home-screen-and-buttons")
         game.js("document.documentElement.setAttribute('data-theme', %r)" % theme)
         bad = ["learn: %s" % b for b in game.js(CONTRAST)]
         bad += phone_views(game)
@@ -156,9 +156,9 @@ def check_themes(page, server_for, shots):
 
 
 def learn_and_try(page, server_for, shots):
-    """Phone first steps the whole way: every Learn page, with its own tasks right there (the ring showing the way),
+    """Home screen and buttons the whole way: every Learn page, with its own tasks right there (the ring showing the way),
     then the check."""
-    game = open_lesson(page, server_for, "phone-first-steps")
+    game = open_lesson(page, server_for, "home-screen-and-buttons")
 
     def each(game, n):
         assert game.text("#learn-progress") == "Page %d of 5" % n, game.text("#learn-progress")
@@ -182,16 +182,16 @@ def learn_and_try(page, server_for, shots):
         game.click("#go-on")
     assert "100%" in game.text("#result"), game.text("#result")
     assert game.js("document.getElementById('next-lesson').hidden"), "no website here: no Next lesson button"
-    assert game.text("#next-name") == "Next lesson: Scam or not?", game.text("#next-name")
+    assert game.text("#next-name") == "Next lesson: Kinds of computers", game.text("#next-name")
     shot(page, shots, "done")
     cmi, record = testing.saved(page, GAME.id)
-    assert record["phone-first-steps"][0] == 100, record
+    assert record["home-screen-and-buttons"][0] == 100, record
 
 
 def gestures(page, server_for, shots):
     """Swipes and keys work as well as taps: swipe up to unlock, the PIN typed on a keyboard (wrong, then right),
     swipe down for the notification panel, and Back closes it."""
-    game = open_lesson(page, server_for, "phone-first-steps")
+    game = open_lesson(page, server_for, "home-screen-and-buttons")
     box = game.frame.locator("#phone .egd-lock").bounding_box()
     x = box["x"] + box["width"] / 2
     page.mouse.move(x, box["y"] + box["height"] * 0.8)
@@ -217,7 +217,7 @@ def gestures(page, server_for, shots):
 
 def show_me(page, server_for, shots):
     """Show me in the check: the ring shows the way, the task gets done, and it doesn't count."""
-    game = open_lesson(page, server_for, "phone-first-steps")
+    game = open_lesson(page, server_for, "home-screen-and-buttons")
     game.click("#learn-skip")
     game.wait_for(WORK)
     game.click("#show-me")
@@ -281,7 +281,7 @@ def check_wrong(page, server_for):
 
 def check_french(page, server_for, shots):
     """French: the lesson's words, and the phone's."""
-    game = open_lesson(page, server_for, "phone-first-steps", lang="fr")
+    game = open_lesson(page, server_for, "home-screen-and-buttons", lang="fr")
     assert "Android" in game.text("#learn-text")
     game.tap("lock")
     for d in "2580":
@@ -296,7 +296,7 @@ def check_phone_size(page, server_for, shots):
     """On a phone, the task and the pretend phone fit the screen together."""
     page.set_viewport_size({"width": 360, "height": 740})
     try:
-        game = open_lesson(page, server_for, "phone-first-steps")
+        game = open_lesson(page, server_for, "home-screen-and-buttons")
         game.click("#learn-skip")
         game.wait_for(WORK)
         shot(page, shots, "small-check")
@@ -309,7 +309,7 @@ def check_phone_size(page, server_for, shots):
 
 
 def open_practice(page, server_for, lang=None):
-    game = Play(page, testing.open_game(page, server_for("mouse-practice"), lang=lang), "mouse-practice")
+    game = Play(page, testing.open_game(page, server_for("mouse-and-touchpad"), lang=lang), "mouse-and-touchpad")
     game.wait_for("!document.getElementById('pp-ask').hidden || !document.getElementById('pp-levels').hidden")
     return game
 
@@ -384,7 +384,7 @@ def practice_touch(browser, server_for, shots):
         assert game.wait_for("DSPractice.round().state().done === 1", 3), "a tap clicks"
         shot(page, shots, "practice-touch")
         # Touch practice, on a touch screen: what to use, and a tap is a tap.
-        game = Play(page, testing.open_game(page, server_for("touch-practice")), "touch-practice")
+        game = Play(page, testing.open_game(page, server_for("touch-screens")), "touch-screens")
         game.wait_for("!document.getElementById('pp-levels').hidden")
         assert "one finger" in game.text("#pp-you-use"), game.text("#pp-you-use")
         assert testing.fits(game.frame), "touch practice is wider than a phone"
@@ -402,9 +402,9 @@ def touch_practice(page, server_for, shots):
     """Touch practice: no question first; every level, played with a mouse (as a computer can), right the first time:
     a click is a tap, a right-click opens the menu, a drag sideways swipes, and Ctrl and the wheel zoom. Press and
     hold works as touch and hold. All together completes it."""
-    game = Play(page, testing.open_game(page, server_for("touch-practice")), "touch-practice")
+    game = Play(page, testing.open_game(page, server_for("touch-screens")), "touch-screens")
     game.wait_for("!document.getElementById('pp-levels').hidden")
-    assert game.text("#pp-levels-title") == "Touch practice", game.text("#pp-levels-title")
+    assert game.text("#pp-levels-title") == "Touch screens", game.text("#pp-levels-title")
     assert game.js("document.getElementById('pp-change').hidden"), "nothing to choose"
     for level in ["tap", "double-tap", "hold", "drag", "scroll", "swipe", "pinch", "mixed"]:
         said = kolibri_play.play_level(game, level)
@@ -454,9 +454,9 @@ def practice_themes(page, server_for, shots):
 
 
 def computer_lesson(page, server_for, shots):
-    """Computer first steps the whole way: the Learn pages (with the window buttons drawn), each page's tasks with
+    """Desktop and windows the whole way: the Learn pages (with the window buttons drawn), each page's tasks with
     the ring, and the check, done the right way: right 100%."""
-    game = open_lesson(page, server_for, "computer-first-steps")
+    game = open_lesson(page, server_for, "desktop-and-windows")
     assert game.js("!document.getElementById('pc-box').hidden && document.getElementById('phone-box').hidden"), "the computer, not the phone"
     assert game.text("#learn-note").startswith("Nothing you do on the pretend computer"), game.text("#learn-note")
     assert game.js("document.getElementById('device-choice').hidden"), "a computer lesson doesn't offer the phone"
@@ -479,26 +479,26 @@ def computer_lesson(page, server_for, shots):
             shot(page, shots, "pc-check-background")
         game.click("#go-on")
     assert "100%" in game.text("#result"), game.text("#result")
-    assert game.text("#next-name") == "Next lesson: Files and folders", game.text("#next-name")
+    assert game.text("#next-name") == "Next lesson: Files on a computer", game.text("#next-name")
 
 
 def files_lesson(page, server_for, shots):
-    """Files and folders: every Learn page's tasks (a new folder, a move, the Trash and back), and the check done right
+    """Files on a computer: every Learn page's tasks (a new folder, a move, the Trash and back), and the check done right
     scores 100%."""
-    game = open_lesson(page, server_for, "files-and-folders")
+    game = open_lesson(page, server_for, "files-on-a-computer")
     shot(page, shots, "files-learn")
     assert kolibri_play.do_learn(game) == 5
     kolibri_play.do_check(game)
     game.wait_for(DONE)
     assert "100%" in game.text("#result"), game.text("#result")
     cmi, record = testing.saved(page, GAME.id)
-    assert record["files-and-folders"][0] == 100, record
+    assert record["files-on-a-computer"][0] == 100, record
 
 
 def files_by_hand(page, server_for, shots):
     """The ways a learner might do it that the hints don't: keys (F2, Delete, Ctrl+X, Ctrl+V), dragging onto the Bin
     and onto a folder in the places, and the mistakes the computer explains (a name that's taken, an empty name)."""
-    game = open_lesson(page, server_for, "files-and-folders")
+    game = open_lesson(page, server_for, "files-on-a-computer")
     pc = "#pc "
     def tap(target, **kw):
         game.click(pc + '[data-target="%s"]' % target) if not kw else game.frame.locator(pc + '[data-target="%s"]' % target).first.click(**kw)
@@ -552,7 +552,7 @@ def computer_themes(page, server_for, shots):
     """The computer's words stand out in both of its themes, on the page's light and dark themes: the desktop,
     Files, a right-click menu, the app menu, and a dialog. In French, Home's folders have French names."""
     for theme in ("light", "dark"):
-        game = open_lesson(page, server_for, "files-and-folders")
+        game = open_lesson(page, server_for, "files-on-a-computer")
         game.js("document.documentElement.setAttribute('data-theme', %r)" % theme)
         bad = []
         for pc_dark in (False, True):
@@ -573,7 +573,7 @@ def computer_themes(page, server_for, shots):
             game.click('#pc [data-target="win:notes:close"]')
             game.click('#pc [data-target="place:Home"]')
         assert not bad, "hard to read: %s" % ", ".join(bad)
-    game = open_lesson(page, server_for, "files-and-folders", lang="fr")
+    game = open_lesson(page, server_for, "files-on-a-computer", lang="fr")
     names = game.frame.eval_on_selector_all("#pc .egd-files-name", "ns => ns.map(n => n.textContent)")
     assert names == ["Documents", "Téléchargements", "Images"], names
     assert game.text("#pc .egd-pc-title-text") == "Dossier personnel", game.text("#pc .egd-pc-title-text")
@@ -586,7 +586,7 @@ def computer_touch(browser, server_for, shots):
     errors = testing.watch(context)
     page = context.new_page()
     try:
-        game = open_lesson(page, server_for, "files-and-folders")
+        game = open_lesson(page, server_for, "files-on-a-computer")
         assert "touch screen" in game.text("#learn-note"), game.text("#learn-note")
         target = game.frame.locator('#pc [data-target="item:Documents"]')
         target.tap()
@@ -604,6 +604,43 @@ def computer_touch(browser, server_for, shots):
     finally:
         context.close()
     assert not errors, errors
+
+
+def kinds_lessons(page, server_for, shots):
+    """Kinds of phones and Kinds of computers: the Learn pages' pictures, questions with pictures to choose from (a
+    wrong one explained), the device's About page, and the check done right: 100%. Pictures and answers stand out
+    in both themes."""
+    for lesson, first in (("kinds-of-phones", 3), ("kinds-of-computers", 2)):
+        game = open_lesson(page, server_for, lesson)
+        assert game.js("document.querySelectorAll('#learn-pictures figure').length") == first, "the first page's pictures"
+        assert game.js("document.querySelectorAll('#try-answers .pic-choice').length") == 3, "pictures to choose from"
+        bad = []
+        for theme in ("light", "dark"):
+            game.js("document.documentElement.setAttribute('data-theme', %r)" % theme)
+            bad += ["%s %s: %s" % (lesson, theme, b) for b in game.js(CONTRAST)]
+        assert not bad, "hard to read: %s" % ", ".join(bad)
+        shot(page, shots, "%s-learn" % lesson)
+        right = game.js("dsGame.item().ask.right")
+        wrong = game.js("dsGame.item().ask.choices.filter(c => c.id !== %r)[0].id" % right)
+        game.click("#try-" + wrong)
+        assert game.text("#try-feedback") == "✗ Not quite.", game.text("#try-feedback")
+        assert game.text("#try-why"), "a wrong answer is explained"
+        game.click("#learn-skip")
+        game.wait_for(WORK)
+        game.click("#quit")
+        game.wait_for(LEARN)
+
+        def each(game, n):
+            if n == 4:
+                shot(page, shots, "%s-about" % lesson)
+        assert kolibri_play.do_learn(game, each) == 4
+        game.wait_for(WORK)
+        while not game.js(DONE):
+            said = kolibri_play.do_task(game)
+            assert said.startswith("✓") and "help" not in said, "%s: %s: %s" % (lesson, game.text("#task"), said)
+            game.click("#go-on")
+        assert "100%" in game.text("#result"), game.text("#result")
+        shot(page, shots, "%s-done" % lesson)
 
 
 def browser_lesson(page, server_for, shots):
@@ -706,10 +743,12 @@ def check_menu(page, shots):
         page.goto("http://127.0.0.1:%d/en/" % server.server_port)
         page.wait_for_selector(".eg-menu-card h2")
         cards = page.eval_on_selector_all(".eg-menu-card h2", "hs => hs.map(h => h.textContent)")
-        assert cards[:4] == ["Using a phone", "Using a computer", "Using the internet", "Staying safe"], cards
+        assert cards[:4] == ["Phones", "Computers", "The internet", "Safety"], cards
         lessons = page.eval_on_selector_all(".eg-menu-card", "cs => cs.map(c => c.textContent)")
-        assert "Touch practice" in lessons[0] and "Phone first steps" in lessons[0], lessons[0]
-        assert "Files and folders" in lessons[1] and "Computer first steps" in lessons[1], lessons[1]
+        for name in ("Kinds of phones", "Touch screens", "Home screen and buttons"):
+            assert name in lessons[0], lessons[0]
+        for name in ("Kinds of computers", "Mouse and touchpad", "Desktop and windows", "Files on a computer"):
+            assert name in lessons[1], lessons[1]
         assert "Using a browser" in lessons[2], lessons[2]
         if shots:
             page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
@@ -753,6 +792,7 @@ def main():
                 ("files-by-hand", lambda: files_by_hand(page, server_for, shots)),
                 ("computer-themes", lambda: computer_themes(page, server_for, shots)),
                 ("computer-touch", lambda: computer_touch(browser, server_for, shots)),
+                ("kinds", lambda: kinds_lessons(page, server_for, shots)),
                 ("browser", lambda: browser_lesson(page, server_for, shots)),
                 ("browser-pages", lambda: browser_pages(page, server_for, shots)),
                 ("practice", lambda: practice_levels(page, server_for, shots)),
@@ -762,8 +802,8 @@ def main():
                 ("touch-practice", lambda: touch_practice(page, server_for, shots)),
                 ("menu", lambda: check_menu(page, shots)),
                 ("play-steps", lambda: testing.play_steps(page, server_for("scam-or-not"), ROOT, shots=shots)),
-                ("play-steps-practice", lambda: testing.play_steps(page, server_for("mouse-practice"), ROOT, shots=shots)),
-                ("play-steps-touch", lambda: testing.play_steps(page, server_for("touch-practice"), ROOT, shots=shots)),
+                ("play-steps-practice", lambda: testing.play_steps(page, server_for("mouse-and-touchpad"), ROOT, shots=shots)),
+                ("play-steps-touch", lambda: testing.play_steps(page, server_for("touch-screens"), ROOT, shots=shots)),
                 ("play-steps-browser", lambda: testing.play_steps(page, server_for("using-a-browser"), ROOT, shots=shots)),
             ]
             for name, run in parts:

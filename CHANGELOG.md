@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.6.0
+
+- The course plan, in [docs/DESIGN.md](docs/DESIGN.md): the units, every lesson in order (done and to come), and
+  the decisions behind them.
+- Units with short names, in a new order: Phones, Computers, The internet, Safety.
+- Two new lessons: **Kinds of phones** (smartphones, feature phones, basic phones, and tablets; Android, iOS, and
+  KaiOS; About phone) and **Kinds of computers** (desktops, all-in-ones, laptops, mini PCs, and servers; Windows,
+  Linux, macOS, and ChromeOS; About this computer). Their questions have pictures to choose from.
+- Lessons renamed for what they teach, with new package ids to match: Touch screens (was Touch practice), Home
+  screen and buttons (Phone first steps), Mouse and touchpad (Mouse and touchpad practice), Desktop and windows
+  (Computer first steps), and Files on a computer (Files and folders). Saves and scores under the old ids aren't
+  kept.
+- The phone lessons say they work on Android tablets too.
+- Edugame Devices 0.5.0: About phone shows the Android version and the maker's look; the computer's Settings has
+  About this computer.
+
 ## 0.5.0
 
 - Learn and practise together: each Learn page now has its own tasks to try right there, under its words, with
