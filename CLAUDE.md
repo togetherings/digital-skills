@@ -29,7 +29,9 @@
   units, with a hint for each device (`hint(state, kind)`) and words for each where they differ (`{ phone, desktop }`).
   Device-only skills (touch, the mouse, files on each, settings) get a lesson for each device.
 - Words for things on the devices are the most common worldwide, as on US-English devices: Flashlight, Trash,
-  Minimize, and Maximize (not torch, Bin, Minimise). Where devices differ, lessons say so ("the Recycle Bin"). A
+  Minimize, and Maximize (not Minimise). Phones and computers set to other kinds of English (UK, Indian, and
+  often West African) say Torch and Bin, and Windows says Recycle Bin, so wherever learners meet one of these in a
+  lesson's words or tasks, name both: "flashlight (or torch)", "the Trash (or Bin)". The pretend devices show one. A
   task's `hint(state)` is what "Show me" rings (a target, or `{ target, action, text, ... }` saying what to do
   with it), and the play steps (tests/kolibri_play.py) follow it, so every task needs one that leads all the way.
 - Made-up names for companies and services: Faya brands (Faya Mobile, Faya Pay ...) and our own games (Plenty Heaps,

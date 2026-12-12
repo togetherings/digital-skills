@@ -12,8 +12,9 @@
 - New tasks on the Learn pages: All apps (Phone first steps); choosing an icon, the desktop's right-click menu, the
   app menu, and moving a window (Computer first steps); a new folder, moving a file, and the Trash and back (Files
   and folders); the address bar, switching tabs, and a link in a new tab (Using a browser).
-- Words: Flashlight (not torch), Trash (not Bin), Minimize and Maximize, as most devices say them; the lessons say
-  what other devices call them.
+- Words: Flashlight, Trash, Minimize, and Maximize on the pretend devices. A device's words follow its language
+  setting, so the lessons' words and tasks always give both names: "the flashlight (or torch)", "the Trash (or
+  Bin)", and the Recycle Bin.
 - Edugame Devices 0.4.0: the phone's Browser shows real web pages, with tabs.
 
 ## 0.4.0

@@ -48,8 +48,9 @@ right-click) is touch and hold, dragging sideways swipes, and Ctrl and the wheel
 
 Companies and services on the devices are made up (Faya ones); real websites whose real pages we show keep their
 real names (Wikipedia, Wiktionary, Vikidia, Internet-in-a-Box). Words for things on the devices follow the most
-common names worldwide (Flashlight, Trash, Minimize), and lessons say where other devices use other names (the
-torch, the Recycle Bin). Everything else on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
+common names worldwide (Flashlight, Trash, Minimize). A device's words follow its language setting (English (US)
+says Flashlight and Trash; UK English, and phones set to West African English, often say Torch and Bin; Windows
+says Recycle Bin), so the lessons always name both: "the flashlight (or torch)", "the Trash (or Bin)". Everything else on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
 Mi), West African first names, phone numbers with 555 in them, and the kola (KL), a made-up currency.
 
 ## Real web pages
