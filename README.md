@@ -18,23 +18,27 @@ try right there on the phone or computer beside it ("Show me" rings what to tap 
 between learning a thing and trying it. Then the **Check** (scored: 80% passes). A task in the check counts when
 it's done without Show me, without skipping, and without the mistake it watches for, like tapping a scam link.
 
-Lessons about what's the same on a phone and a computer (Using the internet, and later Staying safe) work on
+Lessons about what's the same on a phone and a computer (The internet, and later Safety) work on
 either: the lesson shows which one it's on at the top of each page ("Learn it on: A phone / A computer"), starts
 on the phone on a touch screen and on the computer otherwise, and keeps the learner's choice in that lesson's save.
 Kolibri and Moodle keep each lesson's save apart, so each lesson guesses again; the choice is always in view to
 change.
 
-| Lesson | Group | What it teaches |
-| --- | --- | --- |
-| Touch practice | Using a phone | A game, not a lesson: tap, double tap, touch and hold, drag, scroll, swipe, pinch to zoom (an extra), and all together |
-| Phone first steps | Using a phone | Unlock with a PIN, open apps, all apps, Back, Home, Recent apps, the notification panel and quick settings, Settings |
-| Computer first steps | Using a computer | The desktop, double-clicking, the app menu, the taskbar, windows (minimize, maximize, restore, move, close), the mouse's buttons (middle click, and Ctrl+click), and the desktop's right-click menu |
-| Files and folders | Using a computer | Folders and places, Back and Up, new folders, renaming, moving (dragging, cut and paste), the Trash, and saving a note |
-| Using a browser | Using the internet | On a phone or a computer: web addresses, links, Back and Forward, the address bar, secure and not secure pages, and tabs (touch and hold, middle click, or Ctrl+click for a new tab), on real pages from Wikipedia (Vikidia in French) and an Internet-in-a-Box home page |
-| Mouse and touchpad practice | Using a computer | A game, not a lesson: point, click, double-click, right-click, drag, scroll, middle-click (an extra), and all together |
-| Scam or not? | Staying safe | Signs of a scam in messages and web pages, deleting one without tapping its link, checking in the real app |
+The lessons, by unit (the whole plan, with the lessons still to come, is in [docs/DESIGN.md](docs/DESIGN.md)):
 
-**Mouse and touchpad practice** asks first what the learner points with (a mouse, a touchpad, or both) and explains
+| Lesson | Unit | What it teaches |
+| --- | --- | --- |
+| Kinds of phones | Phones | Smartphones, feature phones, basic phones, and tablets (most of the Phones unit works on a tablet too); Android, iOS, and KaiOS; About phone |
+| Touch screens | Phones | Tap, double tap, touch and hold, drag, scroll, swipe, pinch to zoom (an extra), and all together, in levels |
+| Home screen and buttons | Phones | Unlock with a PIN, open apps, all apps, Back, Home, Recent apps, the notification panel and quick settings, Settings |
+| Kinds of computers | Computers | Desktops, all-in-ones, laptops, mini PCs like the Raspberry Pi, and servers; Windows, Linux, macOS, and ChromeOS; About this computer |
+| Mouse and touchpad | Computers | Point, click, double-click, right-click, drag, scroll, middle-click (an extra), and all together, in levels |
+| Desktop and windows | Computers | The desktop, double-clicking, the app menu, the taskbar, windows (minimize, maximize, restore, move, close), the mouse's buttons (middle click, and Ctrl+click), and the desktop's right-click menu |
+| Files on a computer | Computers | Folders and places, Back and Up, new folders, renaming, moving (dragging, cut and paste), the Trash, and saving a note |
+| Using a browser | The internet | On a phone or a computer: web addresses, links, Back and Forward, the address bar, secure and not secure pages, and tabs (touch and hold, middle click, or Ctrl+click for a new tab), on real pages from Wikipedia (Vikidia in French) and an Internet-in-a-Box home page |
+| Scam or not? | Safety | Signs of a scam in messages and web pages, deleting one without tapping its link, checking in the real app |
+
+**Mouse and touchpad** asks first what the learner points with (a mouse, a touchpad, or both) and explains
 each level for that. It counts what was done, never how: a tap on a touchpad is a click, a double-click is as quick
 as the computer's own setting asks, any right-click opens the menu (a button, a two-finger tap, or Ctrl+click on a
 Mac), either scrolling direction works, and Ctrl+click counts as a middle click for anyone without a wheel to press.
@@ -42,7 +46,7 @@ Each level is a scoreboard (how much went right the first time, and the time); f
 On a touch screen it says so, and taps, double taps, and touch and hold work. The game is in `practice/`, and needs
 nothing else, so other games can use it too.
 
-**Touch practice** is the same game for touch screens (`set: "touch"`, words under `tp.`). It asks nothing first.
+**Touch screens** is the same game for touch screens (`set: "touch"`, words under `tp.`). It asks nothing first.
 A mouse works too, so it can be tried on a computer: a click is a tap, pressing and holding the button (or a
 right-click) is touch and hold, dragging sideways swipes, and Ctrl and the wheel (or a touchpad's pinch) zoom.
 

@@ -23,13 +23,11 @@
           <button type="button" class="choice" id="use-desktop" aria-pressed="false" data-t="device.desktop">A computer</button>
         </div>
         <div class="learn-text" id="learn-text" tabindex="-1"></div>
+        <div class="pic-row" id="learn-pictures" hidden></div>
         <div class="try-box" id="try-box" hidden>
           <p class="try-head"><strong data-t="try_it">Try it</strong> <span class="muted" id="try-progress"></span></p>
           <p class="task" id="try-task" tabindex="-1"></p>
-          <div class="answers" id="try-answers" hidden>
-            <button type="button" id="try-scam" data-t="answer.scam">Scam</button>
-            <button type="button" id="try-safe" data-t="answer.safe">Safe</button>
-          </div>
+          <div class="answers" id="try-answers" hidden></div>
           <div class="buttons task-buttons">
             <button type="button" class="quiet small" id="try-show" data-t="show_me">Show me</button>
             <button type="button" class="small" id="try-next" data-t="try_next" hidden>Next task</button>
@@ -58,10 +56,7 @@
         <h1 class="lesson-title about" id="lesson-title"></h1>
         <p class="muted small-text" id="work-device"></p>
         <p class="task" id="task" tabindex="-1"></p>
-        <div class="answers" id="answers" hidden>
-          <button type="button" id="answer-scam" data-t="answer.scam">Scam</button>
-          <button type="button" id="answer-safe" data-t="answer.safe">Safe</button>
-        </div>
+        <div class="answers" id="answers" hidden></div>
         <div class="buttons task-buttons">
           <button type="button" class="quiet small" id="show-me" data-t="show_me">Show me</button>
           <button type="button" class="quiet small" id="skip" data-t="skip">Skip</button>
@@ -91,7 +86,7 @@
     <div class="pc-box" id="pc-box" hidden><div id="pc"></div></div>
   </main>
 
-  <!-- Mouse and touchpad practice, and Touch practice: packages of their own (config practice: "pointer" or "touch"). -->
+  <!-- The Mouse and touchpad and Touch screens lessons (config practice: "pointer" or "touch"). -->
   <main class="practice" id="practice" hidden>
     <section id="pp-ask" hidden>
       <h1 id="pp-ask-title" tabindex="-1" data-t="pp.ask_title">What do you use to point and click?</h1>
@@ -104,7 +99,7 @@
     </section>
 
     <section id="pp-levels" hidden>
-      <h1 id="pp-levels-title" tabindex="-1" data-t="pp.levels_title">Mouse and touchpad practice</h1>
+      <h1 id="pp-levels-title" tabindex="-1" data-t="pp.levels_title">Mouse and touchpad</h1>
       <p><span id="pp-you-use"></span> <button type="button" class="link" id="pp-change" data-t="pp.change">Change</button></p>
       <ol class="pp-list" id="pp-list"></ol>
     </section>
@@ -146,6 +141,7 @@
   <script src="devices/apps/desktop-notes.js"></script>
   <script src="devices/apps/desktop-browser.js"></script>
   <script src="practice/pointer-practice.js"></script>
+  <script src="pictures.js"></script>
   <script src="lessons.js"></script>
   <script src="practice/practice.js"></script>
   <script src="game.js"></script>

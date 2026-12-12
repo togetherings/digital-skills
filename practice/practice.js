@@ -1,9 +1,9 @@
 /*
-  Faya Digital Skills: Mouse and touchpad practice (the package whose config says practice: "pointer"), and Touch
-  practice (practice: "touch"). The game itself is PointerPractice (practice/pointer-practice.js), which other games
+  Faya Digital Skills: the Mouse and touchpad lesson (the package whose config says practice: "pointer"), and the
+  Touch screens lesson (practice: "touch"). The game itself is PointerPractice (practice/pointer-practice.js), which other games
   can use too; this page lists the levels with their best, explains each level, and keeps the scores: each level is
   a scoreboard ("pointer-click", "touch-tap" ...). Finishing the last level, All together, completes it in Kolibri.
-  Mouse and touchpad practice asks what the learner points with, and keeps the answer (mouse, touchpad, or both) in
+  Mouse and touchpad asks what the learner points with, and keeps the answer (mouse, touchpad, or both) in
   the save, so the tips are for that; it's easy to change, above the levels.
 */
 (function () {

@@ -127,7 +127,7 @@
 
   var BACKGROUNDS = [["blue", "#1d4e74"], ["green", "#1f5b3a"], ["sunset", "#7a3b1d"]];
   D.registerDesktopApp({
-    id: "settings", name: "devices.app.settings", icon: "settings", color: "#4a5568", width: 420, height: 340,
+    id: "settings", name: "devices.app.settings", icon: "settings", color: "#4a5568", width: 420, height: 400,
     open: function (ctx) {
       var h = ctx.h, t = ctx.t;
       var el = h("div", { "class": "egd-pc-settings" });
@@ -147,7 +147,22 @@
         el.appendChild(h("button", { type: "button", "class": "egd-pc-toggle", role: "switch", "aria-checked": s.dark ? "true" : "false",
           "data-target": "toggle:dark", onclick: function () { ctx.set("dark", !ctx.settings().dark); } },
           [h("span", { text: t("devices.tile.dark") }), h("span", { "class": "egd-switch" + (s.dark ? " egd-on" : ""), "aria-hidden": "true" })]));
+        // About this computer: its name, its system, and its memory and storage (scenario.about overrides them).
+        el.appendChild(h("button", { type: "button", "class": "egd-pc-toggle egd-pc-about-btn", "aria-expanded": about ? "true" : "false",
+          "data-target": "settings:about", onclick: function () { about = !about; if (about) ctx.emit("settings.page", { page: "about" }); draw(); } },
+          [h("span", { text: t("devices.pc.about") }), h("span", { "aria-hidden": "true", text: about ? "▴" : "▾" })]));
+        if (about) {
+          var a = (ctx.scenario && ctx.scenario.about) || {};
+          var rows = h("dl", { "class": "egd-pc-about" });
+          [["devices.pc.computer_name", a.name || "Faya Desk"], ["devices.settings.system", a.system || "Faya OS 1 (Linux)"],
+           ["devices.pc.memory", a.memory || "4 GB"], ["devices.pc.storage", a.storage || "256 GB"]].forEach(function (r) {
+            rows.appendChild(h("dt", { text: t(r[0]) }));
+            rows.appendChild(h("dd", { text: r[1] }));
+          });
+          el.appendChild(rows);
+        }
       }
+      var about = false;
       draw();
       return { el: el, redraw: draw, show: function () { draw(); }, state: function () { return {}; } };
     }

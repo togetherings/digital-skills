@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var D = window.EdugameDevices = window.EdugameDevices || {};
-  D.version = "0.4.0";
+  D.version = "0.5.0";
   var S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   var F = 'fill="currentColor"';
   var ICONS = {

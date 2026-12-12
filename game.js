@@ -112,6 +112,48 @@
     });
   }
 
+  // Questions: answers to choose from, each a word, a picture, or both. A question without its own choices is
+  // Scam or safe. Each answer's button is "<prefix><id>" (#answer-scam, #try-safe ...).
+  var SCAM_OR_SAFE = [{ id: "scam", label: "answer.scam" }, { id: "safe", label: "answer.safe" }];
+  function choices(box, prefix, ask) {
+    box.innerHTML = "";
+    var list = ask.choices || SCAM_OR_SAFE;
+    box.className = "answers" + (list.some(function (c) { return c.pic; }) ? " pic-answers" : "");
+    list.forEach(function (c) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.id = prefix + c.id;
+      if (c.pic) {
+        b.className = "pic-choice";
+        b.innerHTML = window.DS_PICTURES.svg(c.pic);
+        // Without a word on it, a screen reader says what the picture looks like, not what it's called.
+        if (!c.label) b.setAttribute("aria-label", t("pic." + c.pic + ".looks"));
+      }
+      if (c.label) {
+        var span = document.createElement("span");
+        span.textContent = t(c.label);
+        b.appendChild(span);
+      }
+      b.addEventListener("click", function () { answer(c.id); });
+      box.appendChild(b);
+    });
+  }
+  // A Learn page's pictures, each with its name under it.
+  function pictures(names) {
+    var box = $("learn-pictures");
+    box.innerHTML = "";
+    box.hidden = !(names && names.length);
+    (names || []).forEach(function (n) {
+      var f = document.createElement("figure");
+      f.className = "pic-card";
+      f.innerHTML = window.DS_PICTURES.svg(n);
+      var cap = document.createElement("figcaption");
+      cap.textContent = t("pic." + n);
+      f.appendChild(cap);
+      box.appendChild(f);
+    });
+  }
+
   // ---------------------------------------------------------------------- Learn: a page, and its tasks
 
   function open(l, fresh) {
@@ -153,6 +195,7 @@
     $("learn-note").textContent = t(pc ? "learn_pc_note" : "learn_phone_note") + (pc && touchOnly ? " " + t("learn_pc_touch") : "");
     $("learn-progress").textContent = t("page_of", { n: page + 1, total: lesson.steps.length });
     rich($("learn-text"), say(st.learn));
+    pictures(st.pictures);
     $("learn-back").disabled = page === 0;
     $("learn-next").textContent = page < lesson.steps.length - 1 ? t("next_page") : t("start_check");
     labelTask();
@@ -174,6 +217,7 @@
     if (!tasks.length || phase !== "learn") return;
     $("try-progress").textContent = tasks.length > 1 ? t("item_of", { n: Math.min(tIndex + 1, tasks.length), total: tasks.length }) : "";
     $("try-task").textContent = item ? say(item.say) : "";
+    if (item && item.ask && !over) choices($("try-answers"), "try-", item.ask);
     $("try-answers").hidden = !item || !item.ask || over;
     $("try-show").hidden = !item || !!item.ask || over;
     if (!over) {
@@ -209,8 +253,6 @@
     focus($("try-task"));
   });
   $("try-show").addEventListener("click", hint);
-  $("try-scam").addEventListener("click", function () { answer("scam"); });
-  $("try-safe").addEventListener("click", function () { answer("safe"); });
 
   $("learn-next").addEventListener("click", function () {
     if (page < lesson.steps.length - 1) { page++; showStep(); focus($("learn-text")); }
@@ -259,8 +301,8 @@
     $("feedback").className = "feedback";
     $("why").textContent = "";
     $("after").hidden = true;
+    if (item.ask) choices($("answers"), "answer-", item.ask);
     $("answers").hidden = !item.ask;
-    Array.prototype.forEach.call($("answers").querySelectorAll("button"), function (b) { b.disabled = false; });
     $("show-me").hidden = !!item.ask;
     $("skip").hidden = !!item.ask;
     device.highlight(null);
@@ -288,11 +330,9 @@
 
   function answer(choice) {
     if (!item || over || !item.ask) return;
-    Array.prototype.forEach.call($("answers").querySelectorAll("button"), function (b) { b.disabled = true; });
+    Array.prototype.forEach.call(document.querySelectorAll("#answers button, #try-answers button"), function (b) { b.disabled = true; });
     end(choice === item.ask.right, null, item.ask.why);
   }
-  $("answer-scam").addEventListener("click", function () { answer("scam"); });
-  $("answer-safe").addEventListener("click", function () { answer("safe"); });
 
   function end(right, wrongWhy, why) {
     if (phase === "learn") { endLearn(right, wrongWhy, why); return; }
@@ -343,10 +383,11 @@
     $("result").textContent = t("score", { score: last.score });
     $("pass-text").textContent = last.passed ? t("passed") : t("not_passed", { pass: PASS });
     $("new-best").hidden = !last.newBest;
-    var nxt = lesson.next && find(lesson.next), site = EduGame.site();
-    // On the website, a button to the next lesson; in Kolibri, where a lesson can't open another, its name.
+    var site = EduGame.site();
+    // On the website, a button to the next lesson; in Kolibri, where a lesson can't open another, its name (lesson.next
+    // is the next package's id, a lesson here or not).
     $("next-lesson").hidden = !(site && site.next);
-    $("next-name").textContent = nxt && !(site && site.next) ? t("next_named", { name: t("lesson." + nxt.id) }) : "";
+    $("next-name").textContent = lesson.next && !(site && site.next) ? t("next_named", { name: t("lesson." + lesson.next) }) : "";
   }
 
   $("again").addEventListener("click", startCheck);
@@ -361,7 +402,7 @@
   var pkg = EduGame.config.package, practice = pkg && pkg.config && pkg.config.practice;
   EduGame.ready().then(function (info) {
     results = info.results || {};
-    if (practice) {                    // Mouse and touchpad practice, and touch practice: practice.js runs them
+    if (practice) {                    // Mouse and touchpad, and Touch screens: practice.js runs them
       $("lessons").hidden = true;
       $("practice").hidden = false;
       window.DSPractice.start(info, practice);

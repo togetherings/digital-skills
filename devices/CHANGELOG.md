@@ -1,5 +1,12 @@
 # Edugame Devices changelog
 
+## 0.5.0
+
+- The phone's About phone shows the Android version and the maker's look (scenario `android`, `makerLook`), like a
+  real phone: Android underneath, with the maker's own look on top.
+- The computer's Settings has About this computer (its name, system, memory, and storage; scenario `about`), and
+  sends `settings.page` `{page: "about"}` when it's opened.
+
 ## 0.4.0
 
 - The phone's Browser shows real web pages from the game (`opts.web`, as the computer's does) when the scenario

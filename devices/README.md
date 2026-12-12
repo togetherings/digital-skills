@@ -6,7 +6,7 @@ libraries, nothing loaded from other servers, so it works offline, in Kolibri's 
 phones. It lives in Faya Digital Skills for now, and will move to a repository of its own (`edugame-devices`) when a
 second game uses it. Nothing here knows about the lessons.
 
-Version 0.4.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
+Version 0.5.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
 
 ## Using it
 
