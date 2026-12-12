@@ -20,8 +20,18 @@
 
 ## Faya Digital Skills
 
-- Each lesson is a package: `lessons.js` says what it teaches (Learn), practises (Try) and checks (Check), with
-  word keys only; `game.js` runs it on the phone, or on the computer for lessons with `device: "desktop"`. A
+- Each lesson is a package: `lessons.js` says what it teaches and practises, a page at a time (`steps`: each Learn
+  page with its own tasks, tried right there on the same page), and what it checks (Check), with word keys only.
+  Keep each page's tasks about that page. `game.js` runs it on the phone, on the computer (`device: "desktop"`), or
+  on either (`device: "either"`): the learner chooses, the choice is always in view, and it's kept in that lesson's
+  save only (Kolibri and Moodle keep each package's save apart, so don't build saving across lessons).
+- Lessons for what's the same on a phone and a computer (the internet, safety) are "either" lessons in their own
+  units, with a hint for each device (`hint(state, kind)`) and words for each where they differ (`{ phone, desktop }`).
+  Device-only skills (touch, the mouse, files on each, settings) get a lesson for each device.
+- Words for things on the devices are the most common worldwide, as on US-English devices: Flashlight, Trash,
+  Minimize, and Maximize (not Minimise). Phones and computers set to other kinds of English (UK, Indian, and
+  often West African) say Torch and Bin, and Windows says Recycle Bin, so wherever learners meet one of these in a
+  lesson's words or tasks, name both: "flashlight (or torch)", "the Trash (or Bin)". The pretend devices show one. A
   task's `hint(state)` is what "Show me" rings (a target, or `{ target, action, text, ... }` saying what to do
   with it), and the play steps (tests/kolibri_play.py) follow it, so every task needs one that leads all the way.
 - Made-up names for companies and services: Faya brands (Faya Mobile, Faya Pay ...) and our own games (Plenty Heaps,
@@ -34,8 +44,9 @@
   `tools/web-pages/` (the "Update web pages" workflow runs `make.py`; this workspace can't reach the sites): never
   edit their words, and only list pages whose licence lets us share them. Pages written by hand have no
   `<meta name="generator">`, so the tool leaves them alone. Packages other than Using a browser leave `web/` out.
-- `practice/` is Mouse and touchpad practice: `pointer-practice.js` is the game (no edugame.js, so others can use
-  it; words under `pp.`), `practice.js` runs it as the package whose config has `practice: "pointer"`. It counts
+- `practice/` is Mouse and touchpad practice and Touch practice: `pointer-practice.js` is the game (no edugame.js,
+  so others can use it; words under `pp.`, and `tp.` for touch), `practice.js` runs it as the package whose config
+  has `practice: "pointer"` or `practice: "touch"`. It counts
   outcomes, never which device or method did them: never ask for a particular button, finger, or direction.
 - `devices/` (Edugame Devices) must never depend on the lessons or on edugame.js: it gets its words through
   `opts.t`, under `devices.` in `lang/`. It has its own README, CHANGELOG and version (`EdugameDevices.version`),

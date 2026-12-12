@@ -1,14 +1,16 @@
 /*
-  The lessons: what each one teaches (Learn pages), practises (Try) and checks (Check).
+  The lessons: what each one teaches and practises, a page at a time (steps), and what it checks (Check).
   Every word is in lang/*.json; here are only their keys, and how each task knows it's done.
 
-  A lesson: { id, group, next, device ("phone", or "desktop" for the computer), learn: [word keys],
-              demo(t): the device while learning, try: [tasks], check: [tasks] }
-  A task:   { say: word key, scenario(t): a fresh phone (leave out to carry on from the task before),
+  A lesson: { id, group, next, device: "phone", "desktop" (the computer), or "either" (the learner chooses),
+              steps: [steps], check: [tasks] }
+  A step:   { learn: word key, or { phone: key, desktop: key } for an "either" lesson,
+              scenario(t, kind): the device as the page opens, tasks: [tasks] to try on it, right there }
+  A task:   { say: word key (or { phone, desktop }), scenario(t, kind): a fresh device (leave out to carry on),
               done(event, state): true when it's done, fail(event, state): a word key when it went wrong,
-              hint(state): what "Show me" rings, ask: { right: "scam" or "safe", why: word key } for a question }
-  Events and state are the phone's (devices/README.md). Names, money and places are made up: Faya brands, our
-  own games, and the kola (KL), a made-up currency.
+              hint(state, kind): what "Show me" rings, ask: { right: "scam" or "safe", why: word key } for a question }
+  kind is "phone" or "desktop". Events and state are the devices' (devices/README.md). Names, money and places are
+  made up: Faya brands, our own games, and the kola (KL), a made-up currency.
 */
 (function () {
   "use strict";
@@ -45,18 +47,32 @@
     };
   }
 
+  function unlocked(extra) {
+    return function (t) {
+      var x = { locked: false };
+      Object.keys(extra || {}).forEach(function (k) { x[k] = extra[k]; });
+      return firstSteps(t, x);
+    };
+  }
+
   var FIRST_STEPS = {
     id: "phone-first-steps", group: "phones", next: "scam-or-not",
-    learn: ["fs.learn_1", "fs.learn_2", "fs.learn_3", "fs.learn_4", "fs.learn_5"],
-    demo: firstSteps,
-    "try": [
-      { say: "fs.try_unlock", scenario: firstSteps, done: function (e) { return e.type === "unlock"; }, hint: pinHint },
-      { say: "fs.try_browser", done: function (e) { return e.type === "app.open" && e.app === "browser"; }, hint: homeFirst("app:browser") },
-      { say: "fs.try_home", done: function (e, s) { return s.view === "home" && e.type === "nav.home"; }, hint: function () { return "nav:home"; } },
-      { say: "fs.try_torch", done: function (e) { return e.type === "setting.change" && e.key === "torch" && e.value; },
-        hint: function (s) { return s.shade ? "tile:torch" : "status-bar"; } },
-      { say: "fs.try_recent", done: function (e) { return e.type === "app.open" && e.app === "browser" && e.from === "recents"; },
-        hint: function (s) { return s.view === "recents" ? "card:browser" : s.shade ? "nav:back" : "nav:recent"; } }
+    steps: [
+      { learn: "fs.learn_1", scenario: firstSteps, tasks: [] },
+      { learn: "fs.learn_2", scenario: firstSteps, tasks: [
+        { say: "fs.try_unlock", done: function (e) { return e.type === "unlock"; }, hint: pinHint }] },
+      { learn: "fs.learn_3", scenario: unlocked({ notifications: [] }), tasks: [
+        { say: "fs.try_all_apps", done: function (e) { return e.type === "drawer.open"; },
+          hint: function (s) { return s.view === "home" ? "all-apps" : "nav:home"; } },
+        { say: "fs.try_browser", done: function (e) { return e.type === "app.open" && e.app === "browser"; },
+          hint: function (s) { return s.view === "home" || s.view === "drawer" ? "app:browser" : "nav:home"; } }] },
+      { learn: "fs.learn_4", scenario: unlocked({ notifications: [], recents: ["browser"], open: { app: "messages" } }), tasks: [
+        { say: "fs.try_home", done: function (e, s) { return s.view === "home" && e.type === "nav.home"; }, hint: function () { return "nav:home"; } },
+        { say: "fs.try_recent", done: function (e) { return e.type === "app.open" && e.app === "browser" && e.from === "recents"; },
+          hint: function (s) { return s.view === "recents" ? "card:browser" : s.shade ? "nav:back" : "nav:recent"; } }] },
+      { learn: "fs.learn_5", scenario: unlocked(), tasks: [
+        { say: "fs.try_torch", done: function (e) { return e.type === "setting.change" && e.key === "torch" && e.value; },
+          hint: function (s) { return s.shade ? "tile:torch" : "status-bar"; } }] }
     ],
     check: [
       { say: "fs.check_unlock", scenario: firstSteps, done: function (e) { return e.type === "unlock"; }, hint: pinHint },
@@ -128,7 +144,7 @@
         { button: t("sc.parcel_button"), id: "pay" }] }
     };
   }
-  function ask(say, scenario, right, why) { return { say: say, scenario: scenario, ask: { right: right, why: why } }; }
+  function ask(say, scenario, right, why) { return { say: say, scenario: scenario || undefined, ask: { right: right, why: why } }; }
   function deleteHint(id) {
     return function (s) {
       if (s.dialog) return "dialog:delete";
@@ -140,15 +156,16 @@
 
   var SCAM = {
     id: "scam-or-not", group: "safety",
-    learn: ["sc.learn_1", "sc.learn_2", "sc.learn_3", "sc.learn_4"],
-    demo: inMessages(msg("prize", "088 555 0142", "sc.prize", "09:12")),
-    "try": [
-      ask("sc.ask_message", inMessages(msg("prize", "088 555 0142", "sc.prize", "09:12")), "scam", "sc.why_prize"),
-      ask("sc.ask_message", inMessages(msg("faya", "Faya Mobile", "sc.bundle", "08:30")), "safe", "sc.why_bundle"),
-      ask("sc.ask_page", inBrowser("faya-pay-account-check.xyz"), "scam", "sc.why_blocked"),
-      { say: "sc.try_delete", scenario: inMessages(msg("bonus", "FayaBonus", "sc.bonus", "10:02", "faya-bonus.win/claim")),
-        done: function (e) { return e.type === "message.delete" && e.thread === "bonus"; }, fail: tappedLink,
-        hint: deleteHint("bonus") }
+    steps: [
+      { learn: "sc.learn_1", scenario: inMessages(msg("prize", "088 555 0142", "sc.prize", "09:12")), tasks: [] },
+      { learn: "sc.learn_2", scenario: inMessages(msg("prize", "088 555 0142", "sc.prize", "09:12")), tasks: [
+        ask("sc.ask_message", null, "scam", "sc.why_prize"),
+        ask("sc.ask_message", inMessages(msg("faya", "Faya Mobile", "sc.bundle", "08:30")), "safe", "sc.why_bundle")] },
+      { learn: "sc.learn_3", scenario: inBrowser("faya-pay-account-check.xyz"), tasks: [
+        ask("sc.ask_page", null, "scam", "sc.why_blocked")] },
+      { learn: "sc.learn_4", scenario: inMessages(msg("bonus", "FayaBonus", "sc.bonus", "10:02", "faya-bonus.win/claim")), tasks: [
+        { say: "sc.try_delete", done: function (e) { return e.type === "message.delete" && e.thread === "bonus"; }, fail: tappedLink,
+          hint: deleteHint("bonus") }] }
     ],
     check: [
       ask("sc.ask_message", inMessages(msg("prize", "088 555 0142", "sc.prize", "09:12")), "scam", "sc.why_prize"),
@@ -202,18 +219,30 @@
     return open.min ? "task:" + open.app : "win:" + open.app + ":close";
   }
 
+  function withFiles(t) { return computer(t, { open: [{ app: "files" }] }); }
+
   var COMPUTER_FIRST_STEPS = {
     id: "computer-first-steps", group: "computers", device: "desktop", next: "files-and-folders",
-    learn: ["cf.learn_1", "cf.learn_2", "cf.learn_3", "cf.learn_4", "cf.learn_5"],
-    demo: computer,
-    "try": [
-      { say: "cf.try_open", scenario: computer, done: function (e) { return e.type === "app.open" && e.app === "files" && e.from === "desktop"; },
-        hint: function () { return { target: "icon:files", action: "double" }; } },
-      { say: "cf.try_max", done: function (e) { return e.type === "window.max" && e.app === "files"; }, hint: function () { return "win:files:max"; } },
-      { say: "cf.try_restore", done: function (e) { return e.type === "window.restore" && e.app === "files"; }, hint: function () { return "win:files:restore"; } },
-      { say: "cf.try_min", done: function (e) { return e.type === "window.focus" && e.app === "files" && e.from === "taskbar"; },
-        hint: function (s) { var f = win(s, "files"); return f && f.min ? "task:files" : "win:files:min"; } },
-      { say: "cf.try_close", done: function (e) { return e.type === "window.close" && e.app === "files"; }, hint: function () { return "win:files:close"; } }
+    steps: [
+      { learn: "cf.learn_1", scenario: computer, tasks: [
+        { say: "cf.try_select", done: function (e) { return e.type === "icon.select" && e.app === "notes"; }, hint: function () { return "icon:notes"; } }] },
+      { learn: "cf.learn_2", scenario: computer, tasks: [
+        { say: "cf.try_right", done: function (e) { return e.type === "menu.context" && e["for"] === "desktop"; },
+          hint: function () { return { target: "desktop", action: "right", at: "corner" }; } }] },
+      { learn: "cf.learn_3", scenario: computer, tasks: [
+        { say: "cf.try_open", done: function (e) { return e.type === "app.open" && e.app === "files" && e.from === "desktop"; },
+          hint: function () { return { target: "icon:files", action: "double" }; } },
+        { say: "cf.try_menu", done: function (e) { return e.type === "app.open" && e.app === "notes" && e.from === "menu"; },
+          hint: function (s) { return s.menu ? "menu-app:notes" : "menu-button"; } }] },
+      { learn: "cf.learn_4", scenario: withFiles, tasks: [
+        { say: "cf.try_max", done: function (e) { return e.type === "window.max" && e.app === "files"; }, hint: function () { return "win:files:max"; } },
+        { say: "cf.try_restore", done: function (e) { return e.type === "window.restore" && e.app === "files"; }, hint: function () { return "win:files:restore"; } },
+        { say: "cf.try_move", done: function (e) { return e.type === "window.move" && e.app === "files" && Math.abs(e.dx) + Math.abs(e.dy) >= 40; },
+          hint: function () { return { target: "win:files:title", action: "drag", by: [120, 60] }; } }] },
+      { learn: "cf.learn_5", scenario: withFiles, tasks: [
+        { say: "cf.try_min", done: function (e) { return e.type === "window.focus" && e.app === "files" && e.from === "taskbar"; },
+          hint: function (s) { var f = win(s, "files"); return f && f.min ? "task:files" : "win:files:min"; } },
+        { say: "cf.try_close", done: function (e) { return e.type === "window.close" && e.app === "files"; }, hint: function () { return "win:files:close"; } }] }
     ],
     check: [
       { say: "cf.check_menu", scenario: computer, done: function (e) { return e.type === "app.open" && e.app === "notes" && e.from === "menu"; },
@@ -269,18 +298,44 @@
     return true;
   }
 
+  function moveHint(name, from, to) {
+    return function (s) {
+      var f = files(s);
+      if (f && f.clipboard === "cut") {
+        if (f.place !== to) return "place:" + to;
+        return s.contextMenu === "folder" ? "ctx:paste" : { target: "files-main", action: "right", at: "corner" };
+      }
+      return go(from, function (s2) { return itemMenu(name, "ctx:cut")(s2); })(s);
+    };
+  }
+
   var FILES = {
     id: "files-and-folders", group: "computers", device: "desktop",
-    learn: ["ff.learn_1", "ff.learn_2", "ff.learn_3", "ff.learn_4", "ff.learn_5"],
-    demo: inFiles,
-    "try": [
-      { say: "ff.try_documents", scenario: inFiles, done: function (e, s) { return files(s) && files(s).place === "Documents"; },
-        hint: function () { return { target: "item:Documents", action: "double" }; } },
-      { say: "ff.try_up", done: function (e, s) { return files(s) && files(s).place === ""; }, hint: function () { return "files-up"; } },
-      { say: "ff.try_pictures", done: function (e, s) { return files(s) && files(s).place === "Pictures"; }, hint: function () { return "place:Pictures"; } },
-      { say: "ff.try_open", done: function (e) { return e.type === "app.open" && e.app === "photos"; },
-        hint: function () { return { target: "item:" + w("ff.f_beach"), action: "double" }; } },
-      { say: "ff.try_close", done: function (e) { return e.type === "window.close" && e.app === "photos"; }, hint: function () { return "win:photos:close"; } }
+    steps: [
+      { learn: "ff.learn_1", scenario: inFiles, tasks: [] },
+      { learn: "ff.learn_2", scenario: inFiles, tasks: [
+        { say: "ff.try_documents", done: function (e, s) { return files(s) && files(s).place === "Documents"; },
+          hint: function () { return { target: "item:Documents", action: "double" }; } },
+        { say: "ff.try_up", done: function (e, s) { return files(s) && files(s).place === ""; }, hint: function () { return "files-up"; } },
+        { say: "ff.try_pictures", done: function (e, s) { return files(s) && files(s).place === "Pictures"; }, hint: function () { return "place:Pictures"; } },
+        { say: "ff.try_open", done: function (e) { return e.type === "app.open" && e.app === "photos"; },
+          hint: function () { return { target: "item:" + w("ff.f_beach"), action: "double" }; } }] },
+      { learn: "ff.learn_3", scenario: inFiles, tasks: [
+        { say: "ff.try_folder", done: function (e, s) { return pathIn(s.files, "Documents/" + w("ff.homework")); },
+          hint: go("Documents", function (s, f) {
+            if (f.renaming) return { target: "rename", action: "type", text: w("ff.homework"), enter: true };
+            return "files-new-folder";
+          }) }] },
+      { learn: "ff.learn_4", scenario: inFiles, tasks: [
+        { say: "ff.try_move", done: function (e, s) { return pathIn(s.files, "Documents/" + w("ff.f_exam")); },
+          hint: moveHint(w("ff.f_exam"), "Downloads", "Documents") }] },
+      { learn: "ff.learn_5", scenario: inFiles, tasks: [
+        { say: "ff.try_delete", done: function (e) { return e.type === "file.delete" && e.path.split("/").pop() === "photo-0412"; },
+          hint: go("Downloads", function (s) { return itemMenu("photo-0412", "ctx:to-bin")(s); }) },
+        { say: "ff.try_restore", done: function (e) { return e.type === "file.restore" && e.path.split("/").pop() === "photo-0412"; },
+          hint: go("@bin", function (s) {
+            return s.contextMenu === "bin-item" ? "ctx:restore" : { target: "bin-item:photo-0412", action: "right" };
+          }) }] }
     ],
     check: [
       { say: "ff.check_downloads", scenario: inFiles, done: function (e, s) { return e.type === "files.open" && files(s).place === "Downloads"; },
@@ -291,14 +346,7 @@
           return itemMenu("photo-0412", "ctx:rename")(s);
         }) },
       { say: "ff.check_move", done: function (e, s) { return pathIn(s.files, "Pictures/" + w("ff.f_poster")); },
-        hint: function (s) {
-          var f = files(s);
-          if (f && f.clipboard === "cut") {
-            if (f.place !== "Pictures") return "place:Pictures";
-            return s.contextMenu === "folder" ? "ctx:paste" : { target: "files-main", action: "right", at: "corner" };
-          }
-          return go("Downloads", function (s2) { return itemMenu(w("ff.f_poster"), "ctx:cut")(s2); })(s);
-        } },
+        hint: moveHint(w("ff.f_poster"), "Downloads", "Pictures") },
       { say: "ff.check_folder", done: function (e, s) { return pathIn(s.files, "Documents/" + w("ff.shop")); },
         hint: go("Documents", function (s, f) {
           if (f.renaming) return { target: "rename", action: "type", text: w("ff.shop"), enter: true };
@@ -331,18 +379,44 @@
     ]
   };
 
-  // ------------------------------------------------------------------ Using a browser (the computer's browser)
+  // ------------------------------------------------------------------ Using a browser (a phone's or a computer's)
   // Addresses are words (lang/): the pages are in each language's own sites (Simple English Wikipedia, Vikidia).
+  // The learner chooses the device; each task has a hint for each.
 
   function addr(key) { return window.EdugameDevices.web.normal(w(key), null, ["box.lan"]); }
-  function browserComputer(t) {
-    return computer(t, {
-      icons: ["files", "notes", "browser", "settings", "bin"],
-      browser: { home: "http://box.lan/home", insecure: ["box.lan"],
-                 shortcuts: [{ title: "Internet-in-a-Box", url: "http://box.lan/home" }, { title: t("ub.wiki_name"), url: t("ub.addr_main") }] }
-    });
+  var IIAB = "http://box.lan/home";
+  function webData(t) {
+    return { home: IIAB, insecure: ["box.lan"],
+             shortcuts: [{ title: "Internet-in-a-Box", url: IIAB }, { title: t("ub.wiki_name"), url: t("ub.addr_main") }] };
   }
-  function browserOpen(then) {
+  // The device with a browser on it, and the browser open at an address when there's one.
+  function browserDevice(at) {
+    return function (t, kind) {
+      var data = webData(t);
+      if (at) data.start = at === "main" ? t("ub.addr_main") : at === "article" ? addr("ub.addr_article") : at;
+      if (kind === "phone") {
+        var p = { locked: false, date: t("fs.date"), notifications: [], messages: { threads: [] }, browser: data,
+                  home: ["clock", "gallery", "settings", "store", "pay", "plenty-heaps", "bobo-na-mi"] };
+        if (at) p.open = { app: "browser" };
+        return p;
+      }
+      var c = computer(t, { icons: ["files", "notes", "browser", "settings", "bin"], browser: data });
+      if (at) c.open = [{ app: "browser" }];
+      return c;
+    };
+  }
+  function host(url) { return String(url || "").split("/")[2]; }
+  function aLink(b) {          // a link on the page to another page of the same site that's here
+    var mine = (b.links || []).filter(function (l) { return host(l) === host(b.url) && l !== b.url; });
+    return mine[0] || (b.links || [])[0];
+  }
+  function browserOf(s) { return s.apps ? s.apps.browser : s.app === "browser" ? s.appState : null; }
+
+  // A hint for each device: the computer's, then the phone's (each has the browser open first).
+  function both(pc, phone) {
+    return function (s, kind) { return kind === "phone" ? phone(s) : pc(s); };
+  }
+  function pcBrowser(then) {
     return function (s) {
       var b = win(s, "browser");
       if (!b) return { target: "icon:browser", action: "double" };
@@ -351,43 +425,76 @@
       return then(s, s.apps.browser);
     };
   }
-  function host(url) { return String(url || "").split("/")[2]; }
-  function aLink(b) {          // a link on the page to another page of the same site that's here
-    var mine = (b.links || []).filter(function (l) { return host(l) === host(b.url) && l !== b.url; });
-    return mine[0] || (b.links || [])[0];
+  // On the phone: open Browser, and close a menu or the tabs when the task doesn't need them (keep says which).
+  function phoneBrowser(then, keep) {
+    return function (s) {
+      if (s.view !== "app" || s.app !== "browser") return s.view === "home" || s.view === "drawer" ? "app:browser" : "nav:home";
+      var b = s.appState;
+      keep = keep || "";
+      if ((b.menu && keep !== "menu") || (b.linkMenu && keep !== "link") || (b.view === "tabs" && keep !== "tabs")) return "nav:back";
+      return then(s, b);
+    };
   }
+  var openBrowser = both(function (s) { return s.menu ? "menu-app:browser" : { target: "icon:browser", action: "double" }; },
+                         function (s) { return s.view === "home" || s.view === "drawer" ? "app:browser" : "nav:home"; });
+  var toWiki = both(pcBrowser(function (s, b) { return b.url !== IIAB ? "browser-home" : "link:" + addr("ub.addr_main"); }),
+                    phoneBrowser(function (s, b) { return b.url !== IIAB ? "browser-home" : "link:" + addr("ub.addr_main"); }));
+  function typeAddress(key) {
+    var h = function (s, b) { return { target: "address", action: "type", text: w(key), enter: true }; };
+    return both(pcBrowser(h), phoneBrowser(h));
+  }
+  function goBack(to) {
+    return both(pcBrowser(function (s, b) { return to && b.url === to() ? "browser-forward" : "browser-back"; }),
+                phoneBrowser(function (s, b) {
+                  if (to && b.url === to()) return b.menu ? "menu:forward" : "browser-menu";
+                  return "nav:back";
+                }, "menu"));
+  }
+  var linkInNewTab = both(pcBrowser(function (s, b) { return { target: "link:" + aLink(b), action: "ctrl-click" }; }),
+                          phoneBrowser(function (s, b) { return b.linkMenu ? "ctx:new-tab" : { target: "link:" + aLink(b), action: "hold" }; }, "link"));
+  var newTabButton = both(pcBrowser(function () { return "tab-new"; }),
+                          phoneBrowser(function (s, b) { return b.view === "tabs" ? "tab-new" : "tabs-button"; }, "tabs"));
+  function switchTab(which) {
+    return both(pcBrowser(function (s, b) { return "tab:" + which(b); }),
+                phoneBrowser(function (s, b) { return b.view === "tabs" ? "tab:" + which(b) : "tabs-button"; }, "tabs"));
+  }
+  var closeTab = both(pcBrowser(function (s, b) { return "tab-close:" + b.active; }),
+                      phoneBrowser(function (s, b) { return b.view === "tabs" ? "tab-close:" + b.active : "tabs-button"; }, "tabs"));
+  function lastTab(b) { return b.tabs.length - 1; }
 
   var BROWSER = {
-    id: "using-a-browser", group: "computers", device: "desktop",
-    learn: ["ub.learn_1", "ub.learn_2", "ub.learn_3", "ub.learn_4", "ub.learn_5"],
-    demo: browserComputer,
-    "try": [
-      { say: "ub.try_open", scenario: browserComputer, done: function (e) { return e.type === "app.open" && e.app === "browser"; },
-        hint: function () { return { target: "icon:browser", action: "double" }; } },
-      { say: "ub.try_wiki", done: function (e) { return e.type === "page.open" && e.url === addr("ub.addr_main"); },
-        hint: browserOpen(function (s, b) { return b.url !== "http://box.lan/home" ? "browser-home" : "link:" + addr("ub.addr_main"); }) },
-      { say: "ub.try_back", done: function (e) { return e.type === "page.open" && e.from === "back"; }, hint: browserOpen(function () { return "browser-back"; }) },
-      { say: "ub.try_tab", done: function (e) { return e.type === "tab.new" && e.from === "button"; }, hint: browserOpen(function () { return "tab-new"; }) }
+    id: "using-a-browser", group: "internet", device: "either",
+    steps: [
+      { learn: "ub.learn_1", scenario: browserDevice(null), tasks: [
+        { say: "ub.try_open", done: function (e) { return e.type === "app.open" && e.app === "browser"; }, hint: openBrowser }] },
+      { learn: { desktop: "ub.learn_2", phone: "ub.learn_2_phone" }, scenario: browserDevice(IIAB), tasks: [
+        { say: "ub.try_wiki", done: function (e) { return e.type === "page.open" && e.url === addr("ub.addr_main"); }, hint: toWiki },
+        { say: "ub.try_back", done: function (e) { return e.type === "page.open" && e.from === "back"; }, hint: goBack() }] },
+      { learn: { desktop: "ub.learn_3", phone: "ub.learn_3_phone" }, scenario: browserDevice(IIAB), tasks: [
+        { say: "ub.try_address", done: function (e) { return e.type === "page.open" && e.from === "address" && e.url === addr("ub.addr_try"); },
+          hint: typeAddress("ub.addr_try") }] },
+      { learn: { desktop: "ub.learn_4", phone: "ub.learn_4_phone" }, scenario: browserDevice("article"), tasks: [
+        { say: { desktop: "ub.try_tab", phone: "ub.try_tab_phone" }, done: function (e) { return e.type === "tab.new" && e.from !== "link" && e.from !== "setup"; }, hint: newTabButton },
+        { say: "ub.try_first_tab", done: function (e) { return e.type === "tab.switch" && e.tab === 0; }, hint: switchTab(function () { return 0; }) },
+        { say: { desktop: "ub.try_link_tab", phone: "ub.try_link_tab_phone" }, done: function (e) { return e.type === "link.tap" && e.newTab; }, hint: linkInNewTab }] },
+      { learn: "ub.learn_5", scenario: browserDevice("main"), tasks: [] }
     ],
     check: [
-      { say: "ub.check_open", scenario: browserComputer, done: function (e) { return e.type === "app.open" && e.app === "browser"; },
-        hint: function (s) { return s.menu ? "menu-app:browser" : { target: "icon:browser", action: "double" }; } },
-      { say: "ub.check_wiki", done: function (e) { return e.type === "page.open" && e.url === addr("ub.addr_main"); },
-        hint: browserOpen(function (s, b) { return b.url !== "http://box.lan/home" ? "browser-home" : "link:" + addr("ub.addr_main"); }) },
-      { say: "ub.check_back", done: function (e) { return e.type === "page.open" && e.from === "back" && e.url === "http://box.lan/home"; },
-        hint: browserOpen(function (s, b) { return b.url === "http://box.lan/home" ? "browser-forward" : "browser-back"; }) },
+      { say: "ub.check_open", scenario: browserDevice(null), done: function (e) { return e.type === "app.open" && e.app === "browser"; }, hint: openBrowser },
+      { say: "ub.check_wiki", done: function (e) { return e.type === "page.open" && e.url === addr("ub.addr_main"); }, hint: toWiki },
+      { say: "ub.check_back", done: function (e) { return e.type === "page.open" && e.from === "back" && e.url === IIAB; },
+        hint: goBack(function () { return IIAB; }) },
       { say: "ub.check_address", done: function (e) { return e.type === "page.open" && e.from === "address" && e.url === addr("ub.addr_article"); },
-        hint: browserOpen(function () { return { target: "address", action: "type", text: w("ub.addr_article"), enter: true }; }) },
-      { say: "ub.check_link", done: function (e, s) { return e.type === "page.open" && e.from === "link" && e.found && host(e.url) === host(addr("ub.addr_article")); },
-        hint: browserOpen(function (s, b) { return b.url !== addr("ub.addr_article") ? { target: "address", action: "type", text: w("ub.addr_article"), enter: true } : "link:" + aLink(b); }) },
+        hint: typeAddress("ub.addr_article") },
+      { say: "ub.check_link", done: function (e) { return e.type === "page.open" && e.from === "link" && e.found && host(e.url) === host(addr("ub.addr_article")); },
+        hint: both(pcBrowser(function (s, b) { return b.url !== addr("ub.addr_article") ? { target: "address", action: "type", text: w("ub.addr_article"), enter: true } : "link:" + aLink(b); }),
+                   phoneBrowser(function (s, b) { return b.url !== addr("ub.addr_article") ? { target: "address", action: "type", text: w("ub.addr_article"), enter: true } : "link:" + aLink(b); })) },
       { say: "ub.check_back_article", done: function (e) { return e.type === "page.open" && e.from === "back" && e.url === addr("ub.addr_article"); },
-        hint: browserOpen(function (s, b) { return b.url === addr("ub.addr_article") ? "browser-forward" : "browser-back"; }) },
-      { say: "ub.check_new_tab", done: function (e) { return e.type === "link.tap" && e.newTab; },
-        hint: browserOpen(function (s, b) { return { target: "link:" + aLink(b), action: "ctrl-click" }; }) },
-      { say: "ub.check_switch", done: function (e, s) { return e.type === "tab.switch" && e.tab === s.apps.browser.tabs.length - 1; },
-        hint: browserOpen(function (s, b) { return "tab:" + (b.tabs.length - 1); }) },
-      { say: "ub.check_close", done: function (e) { return e.type === "tab.close"; },
-        hint: browserOpen(function (s, b) { return "tab-close:" + b.active; }) }
+        hint: goBack(function () { return addr("ub.addr_article"); }) },
+      { say: { desktop: "ub.check_new_tab", phone: "ub.check_new_tab_phone" }, done: function (e) { return e.type === "link.tap" && e.newTab; }, hint: linkInNewTab },
+      { say: "ub.check_switch", done: function (e, s) { var b = browserOf(s); return e.type === "tab.switch" && b && e.tab === b.tabs.length - 1; },
+        hint: switchTab(lastTab) },
+      { say: "ub.check_close", done: function (e) { return e.type === "tab.close"; }, hint: closeTab }
     ]
   };
 

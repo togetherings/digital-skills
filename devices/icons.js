@@ -6,7 +6,7 @@
 (function () {
   "use strict";
   var D = window.EdugameDevices = window.EdugameDevices || {};
-  D.version = "0.3.0";
+  D.version = "0.4.0";
   var S = 'fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"';
   var F = 'fill="currentColor"';
   var ICONS = {
@@ -15,6 +15,9 @@
     recent: '<rect ' + S + ' x="6" y="6" width="12" height="12" rx="2"/>',
     arrow_forward: '<path ' + S + ' d="M5 12h14m-6-6 6 6-6 6"/>',
     reload: '<path ' + S + ' d="M19 12a7 7 0 1 1-2.1-5M19 4v4h-4"/>',
+    more: '<circle ' + F + ' cx="12" cy="5.5" r="1.8"/><circle ' + F + ' cx="12" cy="12" r="1.8"/><circle ' + F + ' cx="12" cy="18.5" r="1.8"/>',
+    tabs: '<rect ' + S + ' x="4" y="4" width="16" height="16" rx="3"/>',
+    plus: '<path ' + S + ' d="M12 5v14M5 12h14"/>',
     arrow_back: '<path ' + S + ' d="M19 12H5m6-6-6 6 6 6"/>',
     close: '<path ' + S + ' d="m6 6 12 12M18 6 6 18"/>',
     up: '<path ' + S + ' d="m6 15 6-6 6 6"/>',

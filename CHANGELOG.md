@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.5.0
+
+- Learn and practise together: each Learn page now has its own tasks to try right there, under its words, with
+  "Show me". The separate Practise part is gone; the Check is as before. A task done wrong (like tapping a scam
+  link) can be tried again, and a wrong answer is explained.
+- **Touch practice**, a game of its own (under Using a phone): tap, double tap, touch and hold, drag, scroll, swipe,
+  pinch to zoom (an extra), and all together. A mouse works too.
+- **Using a browser** works on a phone or a computer, in a new group, **Using the internet**. The lesson shows
+  which device it's on, guesses from the screen (touch or not), and keeps the learner's choice.
+- New tasks on the Learn pages: All apps (Phone first steps); choosing an icon, the desktop's right-click menu, the
+  app menu, and moving a window (Computer first steps); a new folder, moving a file, and the Trash and back (Files
+  and folders); the address bar, switching tabs, and a link in a new tab (Using a browser).
+- Words: Flashlight, Trash, Minimize, and Maximize on the pretend devices. A device's words follow its language
+  setting, so the lessons' words and tasks always give both names: "the flashlight (or torch)", "the Trash (or
+  Bin)", and the Recycle Bin.
+- Edugame Devices 0.4.0: the phone's Browser shows real web pages, with tabs.
+
 ## 0.4.0
 
 - **Using a browser**, a lesson on the pretend computer: web addresses, links, Back and Forward, the address bar,

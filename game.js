@@ -1,17 +1,20 @@
 /*
   Faya Digital Skills: runs one lesson (each lesson is a package: EduGame.config.package.config.lesson names it).
-  Learn: short pages, with a phone or a computer to try things on. Try: tasks with "Show me" (not scored).
-  Check: scored; 80% passes. A task is right when it's done without "Show me", without skipping, and without a
-  mistake the task watches for (like tapping a scam link). The phone and the computer are Edugame Devices
-  (devices/): a lesson says which with device: "desktop" (the phone is the default).
+  Learn: short pages, each with its own tasks to try right there, on a phone or a computer beside it, with
+  "Show me" (not scored). Then the Check: scored; 80% passes. A task is right when it's done without "Show me",
+  without skipping, and without a mistake the task watches for (like tapping a scam link). The phone and the computer
+  are Edugame Devices (devices/): a lesson says which with device: "desktop" (the phone is the default), or
+  "either", for a lesson that works the same on both: the learner chooses, and the choice is kept in this lesson's
+  save (Kolibri keeps each lesson's save apart, so each "either" lesson guesses, and shows the choice to change).
 */
 (function () {
   "use strict";
   var t = EduGame.t, PASS = 80, LESSONS = window.DS_LESSONS;
   function $(id) { return document.getElementById(id); }
 
-  var lesson = null, page = 0, phase = "learn", items = [], index = 0, item = null;
-  var points = 0, marks = [], hinted = false, over = false, results = {}, last = null;
+  var lesson = null, page = 0, phase = "learn", kind = "phone", chosen = null;
+  var tIndex = 0, items = [], index = 0, item = null;
+  var points = 0, marks = [], hinted = false, over = false, results = {}, last = null, resetting = false, retry = false;
 
   // The web the devices' browsers see: the pages in web/<language>/ (content files: real pages fetched by
   // tools/web-pages, and our own). An Internet-in-a-Box server's Kiwix keeps copies of Wikipedia and Wiktionary at
@@ -42,26 +45,34 @@
 
   // The phone and the computer, made when a lesson first needs one. Their words are under "devices." in lang/.
   var devices = {}, device = null;
-  function use(kind) {
-    if (!devices[kind]) {
-      devices[kind] = kind === "desktop" ? EdugameDevices.desktop($("pc"), { t: t, web: web }) : EdugameDevices.phone($("phone"), { t: t });
-      devices[kind].on(onPhone);
+  function use(k) {
+    if (!devices[k]) {
+      devices[k] = k === "desktop" ? EdugameDevices.desktop($("pc"), { t: t, web: web }) : EdugameDevices.phone($("phone"), { t: t, web: web });
+      devices[k].on(onDevice);
     }
-    device = devices[kind];
-    document.body.setAttribute("data-device", kind);
+    device = devices[k];
+    document.body.setAttribute("data-device", k);
     // Shown before it's set up, so its windows fit the room they have.
-    $("phone-box").hidden = kind !== "phone";
-    $("pc-box").hidden = kind !== "desktop";
+    $("phone-box").hidden = k !== "phone";
+    $("pc-box").hidden = k !== "desktop";
     return device;
+  }
+  // A fresh device: what it does while it's set up isn't the learner's doing.
+  function resetDevice(scenario) {
+    resetting = true;
+    try { device.highlight(null); device.reset(scenario(t, kind)); } finally { resetting = false; }
   }
 
   EduGame.addHelpOption();           // Options: Help - Until I know it / Always / Never
 
   var touchOnly = !(window.matchMedia && window.matchMedia("(any-pointer: fine)").matches);
   function find(id) { return LESSONS.filter(function (l) { return l.id === id; })[0] || null; }
+  function kindFor(l) { return l.device === "desktop" ? "desktop" : l.device === "either" ? chosen || (touchOnly ? "phone" : "desktop") : "phone"; }
+  // A word key, or one for each device ({ phone, desktop }).
+  function say(key) { return t(key && typeof key === "object" ? key[kind] : key); }
+
   function show(id) {
     ["learn", "work", "done"].forEach(function (s) { $(s).hidden = s !== id; });
-    var kind = lesson && lesson.device === "desktop" ? "desktop" : "phone";
     $("phone-box").hidden = id === "done" || kind !== "phone";
     $("pc-box").hidden = id === "done" || kind !== "desktop";
     document.body.setAttribute("data-screen", id);
@@ -101,16 +112,12 @@
     });
   }
 
-  // ---------------------------------------------------------------------- Learn
+  // ---------------------------------------------------------------------- Learn: a page, and its tasks
 
   function open(l, fresh) {
     lesson = l;
     page = 0;
-    phase = "learn";
-    use(lesson.device === "desktop" ? "desktop" : "phone");
-    device.highlight(null);
-    device.reset(lesson.demo(t));
-    showLearn();
+    showStep();
     if (fresh) focus($("learn-text"));
   }
 
@@ -119,50 +126,135 @@
     if (!r || r.score === undefined || r.score === null) return "";
     return t(r.score >= PASS ? "best_passed" : "best_short", { score: r.score });
   }
+  function step() { return lesson.steps[page]; }
 
-  function showLearn() {
+  function showStep() {
+    phase = "learn";
+    kind = kindFor(lesson);
     show("learn");
-    $("learn-title").textContent = t("lesson." + lesson.id);
-    $("learn-best").textContent = bestText();
-    var pc = lesson.device === "desktop";
-    $("learn-reset").textContent = t(pc ? "reset_pc" : "reset_phone");
-    $("learn-note").textContent = t(pc ? "learn_pc_note" : "learn_phone_note") + (pc && touchOnly ? " " + t("learn_pc_touch") : "");
-    $("learn-progress").textContent = t("page_of", { n: page + 1, total: lesson.learn.length });
-    rich($("learn-text"), t(lesson.learn[page]));
-    $("learn-back").disabled = page === 0;
-    $("learn-next").textContent = page < lesson.learn.length - 1 ? t("next_page") : t("start_try");
+    use(kind);
+    resetDevice(step().scenario);
+    labelStep();
+    tIndex = 0;
+    startTask();
   }
 
-  $("learn-next").addEventListener("click", function () {
-    if (page < lesson.learn.length - 1) { page++; showLearn(); focus($("learn-text")); }
-    else startTry();
+  function labelStep() {
+    var pc = kind === "desktop", st = step();
+    $("learn-title").textContent = t("lesson." + lesson.id);
+    $("learn-best").textContent = bestText();
+    $("device-choice").hidden = lesson.device !== "either";
+    ["phone", "desktop"].forEach(function (k) {
+      var b = $("use-" + k);
+      b.setAttribute("aria-pressed", k === kind ? "true" : "false");
+      b.className = "choice" + (k === kind ? " on" : "");
+    });
+    $("learn-reset").textContent = t(pc ? "reset_pc" : "reset_phone");
+    $("learn-note").textContent = t(pc ? "learn_pc_note" : "learn_phone_note") + (pc && touchOnly ? " " + t("learn_pc_touch") : "");
+    $("learn-progress").textContent = t("page_of", { n: page + 1, total: lesson.steps.length });
+    rich($("learn-text"), say(st.learn));
+    $("learn-back").disabled = page === 0;
+    $("learn-next").textContent = page < lesson.steps.length - 1 ? t("next_page") : t("start_check");
+    labelTask();
+  }
+
+  function startTask() {
+    item = step().tasks[tIndex] || null;
+    over = false; hinted = false; retry = false;
+    device.highlight(null);
+    if (item && item.scenario) resetDevice(item.scenario);
+    labelTask();
+    // The ring shows the way until the learner knows the lesson (Options: Help).
+    if (item && !item.ask && EduGame.helpOn(!!(results[lesson.id] && results[lesson.id].score >= PASS))) hint();
+  }
+
+  function labelTask() {
+    var tasks = step().tasks;
+    $("try-box").hidden = !tasks.length;
+    if (!tasks.length || phase !== "learn") return;
+    $("try-progress").textContent = tasks.length > 1 ? t("item_of", { n: Math.min(tIndex + 1, tasks.length), total: tasks.length }) : "";
+    $("try-task").textContent = item ? say(item.say) : "";
+    $("try-answers").hidden = !item || !item.ask || over;
+    $("try-show").hidden = !item || !!item.ask || over;
+    if (!over) {
+      $("try-feedback").textContent = "";
+      $("try-feedback").className = "feedback";
+      $("try-why").textContent = "";
+      $("try-next").hidden = true;
+    }
+  }
+
+  function endLearn(right, wrongWhy, why) {
+    over = true;
+    device.highlight(null);
+    var fb = $("try-feedback"), more = tIndex < step().tasks.length - 1;
+    fb.className = "feedback " + (right ? "good" : "bad");
+    fb.textContent = right ? t(item.ask ? "right_answer" : "done_well") : t(item.ask ? "wrong_answer" : "not_quite");
+    $("try-why").textContent = why ? t(why) : wrongWhy ? t(wrongWhy) : right && !more ? t("try_all_done") : "";
+    $("try-answers").hidden = true;
+    $("try-show").hidden = true;
+    // A wrong answer is explained, and the learner goes on; a task done wrong can be tried again.
+    var again = retry = !right && !item.ask;
+    $("try-next").hidden = !(again || more);
+    $("try-next").textContent = t(again ? "try_again" : "try_next");
+    focus(again || more ? $("try-next") : $("learn-next"));
+  }
+
+  $("try-next").addEventListener("click", function () {
+    if (!over) return;
+    if (retry) {
+      if (!item.scenario && tIndex === 0) resetDevice(step().scenario);
+      startTask();
+    } else { tIndex++; startTask(); }
+    focus($("try-task"));
   });
-  $("learn-back").addEventListener("click", function () { if (page > 0) { page--; showLearn(); focus($("learn-text")); } });
+  $("try-show").addEventListener("click", hint);
+  $("try-scam").addEventListener("click", function () { answer("scam"); });
+  $("try-safe").addEventListener("click", function () { answer("safe"); });
+
+  $("learn-next").addEventListener("click", function () {
+    if (page < lesson.steps.length - 1) { page++; showStep(); focus($("learn-text")); }
+    else startCheck();
+  });
+  $("learn-back").addEventListener("click", function () { if (page > 0) { page--; showStep(); focus($("learn-text")); } });
   $("learn-skip").addEventListener("click", startCheck);
-  $("learn-reset").addEventListener("click", function () { device.reset(lesson.demo(t)); });
+  $("learn-reset").addEventListener("click", function () { showStep(); });
+  ["phone", "desktop"].forEach(function (k) {
+    $("use-" + k).addEventListener("click", function () {
+      if (kind === k) return;
+      chosen = k;
+      EduGame.save({ device: k });
+      showStep();
+    });
+  });
 
-  // ---------------------------------------------------------------------- Try and Check
+  // ---------------------------------------------------------------------- Check
 
-  function startTry() { phase = "try"; begin(lesson["try"]); }
   function startCheck() {
     phase = "check";
+    kind = kindFor(lesson);
     EduGame.start({ board: lesson.id }).then(function () { begin(lesson.check); });
   }
   function begin(list) {
     items = list; index = 0; points = 0; marks = [];
     show("work");
-    $("phase").textContent = t(phase === "check" ? "phase.check" : "phase.try");
-    $("phase-about").textContent = t(phase === "check" ? "check_about" : "try_about", { pass: PASS });
-    $("lesson-title").textContent = t("lesson." + lesson.id);
+    use(kind);
+    labelWork();
     $("marks").textContent = "";
     showItem();
+  }
+  function labelWork() {
+    $("phase").textContent = t("phase.check");
+    $("phase-about").textContent = t("check_about", { pass: PASS });
+    $("lesson-title").textContent = t("lesson." + lesson.id);
+    $("work-device").textContent = lesson.device === "either" ? t("check_on_" + kind) : "";
   }
 
   function showItem() {
     item = items[index];
     over = false; hinted = false;
     $("progress").textContent = t("item_of", { n: index + 1, total: items.length });
-    $("task").textContent = t(item.say);
+    $("task").textContent = say(item.say);
     $("feedback").textContent = "";
     $("feedback").className = "feedback";
     $("why").textContent = "";
@@ -170,27 +262,25 @@
     $("answers").hidden = !item.ask;
     Array.prototype.forEach.call($("answers").querySelectorAll("button"), function (b) { b.disabled = false; });
     $("show-me").hidden = !!item.ask;
-    $("skip").hidden = !!item.ask || phase !== "check";
+    $("skip").hidden = !!item.ask;
     device.highlight(null);
-    if (item.scenario) device.reset(item.scenario(t));
-    // In Try, the ring shows the way until the learner knows the lesson (Options: Help).
-    if (phase === "try" && !item.ask && EduGame.helpOn(!!(results[lesson.id] && results[lesson.id].score >= PASS))) hint();
+    if (item.scenario) resetDevice(item.scenario);
     focus($("task"));
   }
 
   function hint() {
     if (!item || !item.hint || over) return;
     hinted = true;
-    device.highlight(item.hint);
+    device.highlight(function (s) { return item && !over ? item.hint(s, kind) : null; });
   }
   $("show-me").addEventListener("click", function () {
     hint();
-    if (phase === "check") $("feedback").textContent = t("hint_costs");
+    $("feedback").textContent = t("hint_costs");
   });
   $("skip").addEventListener("click", function () { if (!over) end(false, "skipped"); });
 
-  function onPhone(e, s) {
-    if (!item || over || item.ask) return;
+  function onDevice(e, s) {
+    if (resetting || e.from === "setup" || !item || over || item.ask) return;
     var why = item.fail ? item.fail(e, s) : null;
     if (why) { end(false, why); return; }
     if (item.done && item.done(e, s)) end(true);
@@ -205,29 +295,30 @@
   $("answer-safe").addEventListener("click", function () { answer("safe"); });
 
   function end(right, wrongWhy, why) {
+    if (phase === "learn") { endLearn(right, wrongWhy, why); return; }
     over = true;
     device.highlight(null);
-    var counts = right && !(phase === "check" && hinted);
+    var counts = right && !hinted;
     if (counts) points++;
-    marks.push(right ? (counts ? "✓" : "✓?") : "✗");
-    $("marks").textContent = marks.map(function (m) { return m === "✓?" ? "✓" : m; }).join(" ");
+    marks.push(right ? "✓" : "✗");
+    $("marks").textContent = marks.join(" ");
     var fb = $("feedback");
     fb.className = "feedback " + (right ? "good" : "bad");
-    if (right) fb.textContent = phase === "check" && hinted ? t("right_with_help") : t(item.ask ? "right_answer" : "done_well");
+    if (right) fb.textContent = hinted ? t("right_with_help") : t(item.ask ? "right_answer" : "done_well");
     else fb.textContent = wrongWhy === "skipped" ? t("skipped") : t(item.ask ? "wrong_answer" : "not_quite");
     $("why").textContent = why ? t(why) : wrongWhy && wrongWhy !== "skipped" ? t(wrongWhy) : "";
-    if (phase === "check") EduGame.say(fb.textContent + " " + $("why").textContent);
+    EduGame.say(fb.textContent + " " + $("why").textContent);
     $("after").hidden = false;
-    $("go-on").textContent = index < items.length - 1 ? t("next") : phase === "check" ? t("see_result") : t("start_check");
+    $("go-on").textContent = index < items.length - 1 ? t("next") : t("see_result");
     focus($("go-on"));
   }
 
   $("go-on").addEventListener("click", function () {
     if (index < items.length - 1) { index++; showItem(); return; }
-    if (phase === "try") startCheck(); else finish();
+    finish();
   });
   $("quit").addEventListener("click", function () {
-    if (phase === "check") EduGame.abandon();
+    EduGame.abandon();
     open(lesson, true);
   });
 
@@ -270,29 +361,33 @@
   var pkg = EduGame.config.package, practice = pkg && pkg.config && pkg.config.practice;
   EduGame.ready().then(function (info) {
     results = info.results || {};
-    if (practice) {                    // Mouse and touchpad practice: practice.js runs it
+    if (practice) {                    // Mouse and touchpad practice, and touch practice: practice.js runs them
       $("lessons").hidden = true;
       $("practice").hidden = false;
-      window.DSPractice.start(info);
+      window.DSPractice.start(info, practice);
       return;
     }
+    var saved = info.save && info.save.device;
+    if (saved === "phone" || saved === "desktop") chosen = saved;
     var id = pkg && pkg.config && pkg.config.lesson;
     open(find(id) || LESSONS[0]);
   });
   EduGame.on("languagechange", function () {
     if (practice) { window.DSPractice.relabel(); return; }
     if (!lesson) return;
-    if (!$("learn").hidden) { device.reset(lesson.demo(t)); showLearn(); }
+    if (!$("learn").hidden) { labelStep(); device.refresh(); }
     else if (!$("work").hidden) {
-      $("phase").textContent = t(phase === "check" ? "phase.check" : "phase.try");
-      $("phase-about").textContent = t(phase === "check" ? "check_about" : "try_about", { pass: PASS });
-      $("lesson-title").textContent = t("lesson." + lesson.id);
+      labelWork();
       $("progress").textContent = t("item_of", { n: index + 1, total: items.length });
-      $("task").textContent = t(item.say);
+      $("task").textContent = say(item.say);
       device.refresh();
     } else showDone();
   });
 
   window.dsWeb = web;
-  window.dsGame = { device: function () { return device; }, lesson: function () { return lesson; }, item: function () { return item; } };
+  window.dsGame = {
+    device: function () { return device; }, kind: function () { return kind; }, lesson: function () { return lesson; },
+    item: function () { return item; }, over: function () { return over; }, phase: function () { return phase; },
+    page: function () { return page; }
+  };
 })();

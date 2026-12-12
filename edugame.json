@@ -2,7 +2,7 @@
   "format": 1,
   "type": "scored",
   "id": "org.togetherings.digital-skills",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "languages": [
     "en",
     "fr"
@@ -43,6 +43,14 @@
       "names": {
         "phone-first-steps": "lesson.phone-first-steps",
         "scam-or-not": "lesson.scam-or-not",
+        "touch-tap": "tp.level_tap",
+        "touch-double-tap": "tp.level_double_tap",
+        "touch-hold": "tp.level_hold",
+        "touch-drag": "tp.level_drag",
+        "touch-scroll": "tp.level_scroll",
+        "touch-swipe": "tp.level_swipe",
+        "touch-pinch": "tp.level_pinch",
+        "touch-mixed": "tp.level_mixed",
         "pointer-point": "pp.level_point",
         "pointer-click": "pp.level_click",
         "pointer-double": "pp.level_double",
@@ -67,6 +75,20 @@
     }
   },
   "packages": [
+    {
+      "id": "touch-practice",
+      "title": "lesson.touch-practice",
+      "description": "lesson.touch-practice.about",
+      "config": {
+        "practice": "touch",
+        "menu": {
+          "group": "phones"
+        }
+      },
+      "exclude": [
+        "web/*"
+      ]
+    },
     {
       "id": "phone-first-steps",
       "title": "lesson.phone-first-steps",
@@ -130,7 +152,7 @@
       "config": {
         "lesson": "using-a-browser",
         "menu": {
-          "group": "computers"
+          "group": "internet"
         }
       }
     },
@@ -177,6 +199,9 @@
         },
         {
           "id": "computers"
+        },
+        {
+          "id": "internet"
         },
         {
           "id": "safety"

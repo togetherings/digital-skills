@@ -7,8 +7,9 @@ system (Kolibri). The Build workflow runs it (game.yml's "browser-tests" input):
 Needs Edugame Kit and Playwright: pip install playwright && python -m playwright install chromium.
 Each lesson is a package, so each is served on its own, as a learner gets it. It checks every language opens and
 fits a phone, every word can be read in both themes (the page's and the pretend phone's), the phone's taps,
-swipes, and keys, Learn, Practise, and Check in each lesson, Show me, mistakes, every level of Mouse and touchpad
-practice (and touch), the play steps in tests/kolibri_play.py, and the website's menu. It fails on any error or warning in the browser.
+swipes, and keys, each Learn page's tasks and the Check in each lesson (Using a browser on a phone and on a
+computer), Show me, mistakes, every level of Mouse and touchpad practice (and touch) and of Touch practice, the play
+steps in tests/kolibri_play.py, and the website's menu. It fails on any error or warning in the browser.
 """
 import argparse
 import json
@@ -155,28 +156,23 @@ def check_themes(page, server_for, shots):
 
 
 def learn_and_try(page, server_for, shots):
-    """Phone first steps the whole way: every Learn page, Practise (with the ring showing the way), then the check."""
+    """Phone first steps the whole way: every Learn page, with its own tasks right there (the ring showing the way),
+    then the check."""
     game = open_lesson(page, server_for, "phone-first-steps")
-    pages = 0
-    while game.js(LEARN):
-        pages += 1
-        assert game.text("#learn-progress") == "Page %d of 5" % pages, game.text("#learn-progress")
-        if pages == 4:
+
+    def each(game, n):
+        assert game.text("#learn-progress") == "Page %d of 5" % n, game.text("#learn-progress")
+        tasks = game.js("!document.getElementById('try-box').hidden")
+        assert tasks == (n > 1), "page %d: tasks to try: %s" % (n, tasks)
+        if n == 2:
+            assert game.js("document.querySelector('#phone .egd-glow') !== null"), "the page's task shows the way with a ring"
+            shot(page, shots, "learn-try-ring")
+        if n == 4:
             assert game.js("document.querySelectorAll('#learn-text .nav-icon').length") == 3, "the three buttons drawn"
+            assert game.text("#try-progress") == "1 of 2", game.text("#try-progress")
             shot(page, shots, "learn-buttons")
-        game.click("#learn-next")
+    pages = kolibri_play.do_learn(game, each)
     assert pages == 5
-    assert "Practise" in game.text("#phase")
-    game.wait_for(WORK)
-    assert game.js("document.querySelector('#phone .egd-glow') !== null"), "Practise shows the way with a ring"
-    shot(page, shots, "try-ring")
-    while True:
-        said = kolibri_play.do_task(game)
-        assert said.startswith("✓"), said
-        if game.text("#go-on") == "Start the check":
-            break
-        game.click("#go-on")
-    game.click("#go-on")
     game.wait_for(WORK)
     assert "Check" in game.text("#phase")
     assert game.js("document.querySelector('#phone .egd-glow') === null"), "no ring in the check"
@@ -243,25 +239,29 @@ def scam_lesson(page, server_for, shots):
     game.wait_for(DONE)
     assert "100%" in game.text("#result"), game.text("#result")
     assert game.text("#next-name") == "", "the last lesson names no next one"
-    # Practise: a wrong answer, and the link tapped.
+    # On the Learn pages: a wrong answer is explained, and the link tapped can be tried again.
     game = open_lesson(page, server_for, "scam-or-not")
-    while game.js(LEARN):
-        game.click("#learn-next")
-    game.wait_for(WORK)
-    game.click("#answer-safe")
-    assert game.text("#feedback") == "✗ Not quite.", game.text("#feedback")
-    assert "PIN" in game.text("#why"), game.text("#why")
+    game.click("#learn-next")
+    game.click("#try-safe")
+    assert game.text("#try-feedback") == "✗ Not quite.", game.text("#try-feedback")
+    assert "PIN" in game.text("#try-why"), game.text("#try-why")
+    assert game.text("#try-next") == "Next task", game.text("#try-next")
     shot(page, shots, "scam-wrong")
-    for _ in range(3):
-        game.click("#go-on")
-        if game.js("dsGame.item().ask"):
-            kolibri_play.do_task(game)
+    game.click("#try-next")
+    assert kolibri_play.do_task(game).startswith("✓")
+    game.click("#learn-next")
+    assert kolibri_play.do_task(game).startswith("✓")
+    game.click("#learn-next")
     game.tap("msg-link")
-    assert game.wait_for(AFTER, 5)
-    assert game.text("#feedback") == "✗ Not quite.", game.text("#feedback")
-    assert "trick" in game.text("#why"), game.text("#why")
+    assert game.wait_for("dsGame.over()", 5)
+    assert game.text("#try-feedback") == "✗ Not quite.", game.text("#try-feedback")
+    assert "trick" in game.text("#try-why"), game.text("#try-why")
     assert game.js("dsGame.device().state().app") == "browser", "the link opened its page"
     shot(page, shots, "scam-link")
+    assert game.text("#try-next") == "Try again", game.text("#try-next")
+    game.click("#try-next")
+    assert game.js("dsGame.device().state().app") == "messages", "trying again starts the task again"
+    assert kolibri_play.do_task(game).startswith("✓")
 
 
 def check_wrong(page, server_for):
@@ -383,9 +383,58 @@ def practice_touch(browser, server_for, shots):
         game.frame.locator(kolibri_play.TARGET).last.tap()
         assert game.wait_for("DSPractice.round().state().done === 1", 3), "a tap clicks"
         shot(page, shots, "practice-touch")
+        # Touch practice, on a touch screen: what to use, and a tap is a tap.
+        game = Play(page, testing.open_game(page, server_for("touch-practice")), "touch-practice")
+        game.wait_for("!document.getElementById('pp-levels').hidden")
+        assert "one finger" in game.text("#pp-you-use"), game.text("#pp-you-use")
+        assert testing.fits(game.frame), "touch practice is wider than a phone"
+        game.frame.locator(".pp-level[data-level=tap]").tap()
+        game.wait_for("DSPractice.round() !== null")
+        game.frame.locator(kolibri_play.TARGET).last.tap()
+        assert game.wait_for("DSPractice.round().state().done === 1", 3), "a tap taps"
+        shot(page, shots, "touch-practice-phone")
     finally:
         context.close()
     assert not errors, errors
+
+
+def touch_practice(page, server_for, shots):
+    """Touch practice: no question first; every level, played with a mouse (as a computer can), right the first time:
+    a click is a tap, a right-click opens the menu, a drag sideways swipes, and Ctrl and the wheel zoom. Press and
+    hold works as touch and hold. All together completes it."""
+    game = Play(page, testing.open_game(page, server_for("touch-practice")), "touch-practice")
+    game.wait_for("!document.getElementById('pp-levels').hidden")
+    assert game.text("#pp-levels-title") == "Touch practice", game.text("#pp-levels-title")
+    assert game.js("document.getElementById('pp-change').hidden"), "nothing to choose"
+    for level in ["tap", "double-tap", "hold", "drag", "scroll", "swipe", "pinch", "mixed"]:
+        said = kolibri_play.play_level(game, level)
+        assert "100%" in said, "%s: %s" % (level, said)
+        if level in ("swipe", "pinch"):
+            shot(page, shots, "touch-%s" % level)
+        game.click("#pp-all")
+    bests = game.frame.eval_on_selector_all(".pp-level span", "ss => ss.map(s => s.textContent)")
+    assert all("Best: 100%" in b for b in bests), bests
+    assert "Extra." in bests[6], "pinching is an extra: %s" % bests[6]
+    cmi, record = testing.saved(page, GAME.id)
+    assert record["touch-mixed"][0] == 100, record
+    assert cmi.get("cmi.core.lesson_status") == "passed", "All together completes it"
+    # Press and hold, with the mouse, is touch and hold.
+    game.click(".pp-level[data-level=hold]")
+    game.wait_for("DSPractice.round() !== null")
+    box = game.frame.locator(kolibri_play.TARGET).last.bounding_box()
+    page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+    page.mouse.down()
+    page.wait_for_timeout(750)
+    page.mouse.up()
+    assert game.wait_for("document.querySelector('[data-pp-menu=open]') !== null", 3), "press and hold opens the menu"
+    game.click("[data-pp-menu=open]")
+    assert game.wait_for("DSPractice.round().state().done === 1", 3), "and Open counts"
+    game.click("#pp-stop")
+    game.click(".pp-level[data-level=hold]")
+    game.wait_for("DSPractice.round() !== null")
+    game.frame.locator(kolibri_play.TARGET).last.click()
+    assert "That was a tap" in game.text("#pp-said"), game.text("#pp-said")
+    game.click("#pp-stop")
 
 
 def practice_themes(page, server_for, shots):
@@ -405,29 +454,21 @@ def practice_themes(page, server_for, shots):
 
 
 def computer_lesson(page, server_for, shots):
-    """Computer first steps the whole way: the Learn pages (with the window buttons drawn), Practise with its ring,
-    and the check, done the right way: right 100%."""
+    """Computer first steps the whole way: the Learn pages (with the window buttons drawn), each page's tasks with
+    the ring, and the check, done the right way: right 100%."""
     game = open_lesson(page, server_for, "computer-first-steps")
     assert game.js("!document.getElementById('pc-box').hidden && document.getElementById('phone-box').hidden"), "the computer, not the phone"
-    assert game.text("#learn-note").startswith("Try it on the computer"), game.text("#learn-note")
-    pages = 0
-    while game.js(LEARN):
-        pages += 1
-        if pages == 4:
+    assert game.text("#learn-note").startswith("Nothing you do on the pretend computer"), game.text("#learn-note")
+    assert game.js("document.getElementById('device-choice').hidden"), "a computer lesson doesn't offer the phone"
+
+    def each(game, n):
+        if n == 1:
+            assert game.js("document.querySelector('#pc .egd-glow') !== null"), "the page's task shows the way with a ring"
+            shot(page, shots, "pc-learn-ring")
+        if n == 4:
             assert game.js("document.querySelectorAll('#learn-text .nav-icon').length") == 4, "the window buttons drawn"
             shot(page, shots, "pc-learn-windows")
-        game.click("#learn-next")
-    assert pages == 5
-    game.wait_for(WORK)
-    assert game.js("document.querySelector('#pc .egd-glow') !== null"), "Practise shows the way with a ring"
-    shot(page, shots, "pc-try-ring")
-    while True:
-        said = kolibri_play.do_task(game)
-        assert said.startswith("✓"), "%s: %s" % (game.text("#task"), said)
-        if game.text("#go-on") == "Start the check":
-            break
-        game.click("#go-on")
-    game.click("#go-on")
+    assert kolibri_play.do_learn(game, each) == 5
     game.wait_for(WORK)
     n = 0
     while not game.js(DONE):
@@ -442,9 +483,11 @@ def computer_lesson(page, server_for, shots):
 
 
 def files_lesson(page, server_for, shots):
-    """Files and folders: the check done right scores 100%; Practise opens a picture."""
+    """Files and folders: every Learn page's tasks (a new folder, a move, the Trash and back), and the check done right
+    scores 100%."""
     game = open_lesson(page, server_for, "files-and-folders")
     shot(page, shots, "files-learn")
+    assert kolibri_play.do_learn(game) == 5
     kolibri_play.do_check(game)
     game.wait_for(DONE)
     assert "100%" in game.text("#result"), game.text("#result")
@@ -471,7 +514,7 @@ def files_by_hand(page, server_for, shots):
     # Delete key
     tap("item:Old timetable")
     page.keyboard.press("Delete")
-    assert game.js("dsGame.device().state().bin.length") == 2, "Delete moves it to the Bin"
+    assert game.js("dsGame.device().state().bin.length") == 2, "Delete moves it to the Trash"
     # Ctrl+X, then Ctrl+V in Pictures
     tap("item:Shop notes")
     page.keyboard.press("Control+x")
@@ -494,7 +537,7 @@ def files_by_hand(page, server_for, shots):
     page.mouse.down()
     page.mouse.move(b["x"] + 30, b["y"] + 10, steps=10)
     page.mouse.up()
-    assert game.js("dsGame.device().state().bin.length") == 3, "dragging onto the Bin deletes it: %s" % game.js("JSON.stringify([dsGame.device().state().bin, dsGame.device().state().apps.files])")
+    assert game.js("dsGame.device().state().bin.length") == 3, "dragging onto the Trash deletes it: %s" % game.js("JSON.stringify([dsGame.device().state().bin, dsGame.device().state().apps.files])")
     # New folder with no name
     tap("files-new-folder")
     page.keyboard.press("Control+a")
@@ -564,32 +607,57 @@ def computer_touch(browser, server_for, shots):
 
 
 def browser_lesson(page, server_for, shots):
-    """Using a browser: the Internet-in-a-Box page, a real Wikipedia page through its local copy, and the check done
-    right (Back, the address bar, a link, Ctrl+click into a new tab, switching, and closing): 100%."""
-    game = open_lesson(page, server_for, "using-a-browser")
-    shot(page, shots, "browser-learn")
-    game.click("#learn-skip")
-    game.wait_for(WORK)
-    n = 0
-    while not game.js(DONE):
-        n += 1
-        said = kolibri_play.do_task(game)
-        assert said == "✓ Well done!", "%s: %s" % (game.text("#task"), said)
-        if n in (2, 5, 8):
-            shot(page, shots, "browser-check-%d" % n)
-        game.click("#go-on")
-    assert "100%" in game.text("#result"), game.text("#result")
-    # Every word on a real page stands out, with the computer in both of its themes.
-    game = open_lesson(page, server_for, "using-a-browser")
-    game.js("dsGame.device().open('browser', { url: 'https://simple.wikipedia.org/wiki/Sierra_Leone' })")
-    game.wait_for("document.querySelector('#pc .egd-web-page h1') !== null", 10)
-    bad = []
-    for dark in ("false", "true"):
-        game.js("dsGame.device().set('dark', %s)" % dark)
-        game.wait_for("document.querySelector('#pc .egd-web-page h1') !== null", 10)
-        bad += ["dark %s: %s" % (dark, b) for b in game.js(CONTRAST)]
-        shot(page, shots, "browser-page-dark-%s" % dark)
-    assert not bad, "hard to read: %s" % ", ".join(bad[:10])
+    """Using a browser, on a computer and on a phone: every Learn page's tasks, and the check done right (the
+    Internet-in-a-Box page, a real Wikipedia page through its local copy, Back, the address bar, a link, a link in a
+    new tab, switching, and closing): 100% on each. The choice of device is in view, and kept."""
+    for kind in ("desktop", "phone"):
+        game = open_lesson(page, server_for, "using-a-browser")
+        assert game.js("!document.getElementById('device-choice').hidden"), "the lesson says which device it's on"
+        assert game.js("dsGame.kind()") == "desktop", "a computer with a mouse starts on the computer"
+        if kind == "phone":
+            game.click("#use-phone")
+            assert game.js("dsGame.kind()") == "phone" and game.js("!document.getElementById('phone-box').hidden"), "the phone, when chosen"
+            assert game.js("document.getElementById('use-phone').getAttribute('aria-pressed')") == "true"
+        shot(page, shots, "browser-learn-%s" % kind)
+
+        def each(game, n):
+            if n in (2, 4):
+                shot(page, shots, "browser-learn-%s-%d" % (kind, n))
+        assert kolibri_play.do_learn(game, each) == 5
+        game.wait_for(WORK)
+        assert game.text("#work-device").startswith("On a phone" if kind == "phone" else "On a computer"), game.text("#work-device")
+        n = 0
+        while not game.js(DONE):
+            n += 1
+            said = kolibri_play.do_task(game)
+            assert said == "✓ Well done!", "%s: %s: %s" % (kind, game.text("#task"), said)
+            if n in (2, 5, 8):
+                shot(page, shots, "browser-check-%s-%d" % (kind, n))
+            game.click("#go-on")
+        assert "100%" in game.text("#result"), game.text("#result")
+        cmi, record = testing.saved(page, GAME.id)
+        if kind == "phone":
+            assert record["_save"] == {"device": "phone"}, record
+    # Every word on a real page stands out, with each device in both of its themes.
+    for kind, box in (("desktop", "#pc"), ("phone", "#phone")):
+        game = open_lesson(page, server_for, "using-a-browser")
+        game.click("#use-" + kind)
+        game.js("dsGame.device().open('browser', { url: 'https://simple.wikipedia.org/wiki/Sierra_Leone' })")
+        game.wait_for("document.querySelector('%s .egd-web-page h1') !== null" % box, 10)
+        bad = []
+        for dark in ("false", "true"):
+            game.js("dsGame.device().set('dark', %s)" % dark)
+            game.wait_for("document.querySelector('%s .egd-web-page h1') !== null" % box, 10)
+            bad += ["%s dark %s: %s" % (kind, dark, b) for b in game.js(CONTRAST)]
+            shot(page, shots, "browser-page-%s-dark-%s" % (kind, dark))
+        if kind == "phone":
+            game.tap("tabs-button")
+            bad += ["phone tabs: %s" % b for b in game.js(CONTRAST)]
+            game.tap("nav:back")
+            game.tap("browser-menu")
+            bad += ["phone menu: %s" % b for b in game.js(CONTRAST)]
+            shot(page, shots, "browser-phone-menu")
+        assert not bad, "hard to read: %s" % ", ".join(bad[:10])
 
 
 def browser_pages(page, server_for, shots):
@@ -638,9 +706,11 @@ def check_menu(page, shots):
         page.goto("http://127.0.0.1:%d/en/" % server.server_port)
         page.wait_for_selector(".eg-menu-card h2")
         cards = page.eval_on_selector_all(".eg-menu-card h2", "hs => hs.map(h => h.textContent)")
-        assert cards[:3] == ["Using a phone", "Using a computer", "Staying safe"], cards
+        assert cards[:4] == ["Using a phone", "Using a computer", "Using the internet", "Staying safe"], cards
         lessons = page.eval_on_selector_all(".eg-menu-card", "cs => cs.map(c => c.textContent)")
+        assert "Touch practice" in lessons[0] and "Phone first steps" in lessons[0], lessons[0]
         assert "Files and folders" in lessons[1] and "Computer first steps" in lessons[1], lessons[1]
+        assert "Using a browser" in lessons[2], lessons[2]
         if shots:
             page.screenshot(path=os.path.join(shots, "menu.png"), full_page=True)
     finally:
@@ -689,9 +759,12 @@ def main():
                 ("practice-mistakes", lambda: practice_mistakes(page, server_for, shots)),
                 ("practice-touch", lambda: practice_touch(browser, server_for, shots)),
                 ("practice-themes", lambda: practice_themes(page, server_for, shots)),
+                ("touch-practice", lambda: touch_practice(page, server_for, shots)),
                 ("menu", lambda: check_menu(page, shots)),
                 ("play-steps", lambda: testing.play_steps(page, server_for("scam-or-not"), ROOT, shots=shots)),
                 ("play-steps-practice", lambda: testing.play_steps(page, server_for("mouse-practice"), ROOT, shots=shots)),
+                ("play-steps-touch", lambda: testing.play_steps(page, server_for("touch-practice"), ROOT, shots=shots)),
+                ("play-steps-browser", lambda: testing.play_steps(page, server_for("using-a-browser"), ROOT, shots=shots)),
             ]
             for name, run in parts:
                 if not args.only or name in args.only.split(","):

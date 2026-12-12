@@ -1,5 +1,15 @@
 # Edugame Devices changelog
 
+## 0.4.0
+
+- The phone's Browser shows real web pages from the game (`opts.web`, as the computer's does) when the scenario
+  has no made-up pages: the address bar, Home, the tabs button (with the number of tabs) and the list of tabs, the
+  menu (Forward, Reload, New tab), Back with the phone's Back button, and a link's menu on touch and hold (or a
+  right-click): Open link in new tab. Its events are the computer's browser's.
+- The phone's "Show me" takes `{ target, action }` too, as the computer's does.
+- Icons: more, tabs, plus.
+- Words: Flashlight, Trash, Minimize, and Maximize in English; "isn't on this pretend device" for a missing page.
+
 ## 0.3.0
 
 - The computer's web browser: tabs, Back, Forward, Reload, Home, the address bar (with a lock or "Not secure"), links

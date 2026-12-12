@@ -14,6 +14,11 @@
   touchpad is a click, a double-click is the browser's own (so it's as quick as the computer's setting asks), any
   right-click (button, two-finger tap, Ctrl+click on a Mac) opens the menu, and scrolling either way counts. On a
   touch screen, touch and hold is a right-click and a double tap is a double-click.
+
+  Touch practice is the same game with set: "touch" (PointerPractice.TOUCH_LEVELS, words under "tp."): tap, double
+  tap, touch and hold, drag, scroll, swipe (left and right, through pictures), pinch (an extra: zoom in and out with
+  two fingers, or Ctrl and the wheel or a touchpad's pinch), and mixed. A mouse works too: press and hold is touch
+  and hold, and a right-click opens the menu as well.
 */
 (function () {
   "use strict";
@@ -42,6 +47,18 @@
     { id: "middle", kinds: ["middle"], count: 6, extra: true },
     { id: "mixed", kinds: ["click", "double", "right", "drag"], count: 12 }
   ];
+  var TOUCH_LEVELS = [
+    { id: "tap", kinds: ["click"], count: 10 },
+    { id: "double-tap", kinds: ["double"], count: 6 },
+    { id: "hold", kinds: ["right"], count: 5 },
+    { id: "drag", kinds: ["drag"], count: 5 },
+    { id: "scroll", count: 4 },
+    { id: "swipe", count: 4 },
+    { id: "pinch", count: 4, extra: true },
+    { id: "mixed", kinds: ["click", "double", "right", "drag"], count: 12 }
+  ];
+  // Swipe: pictures in a row, and which to find (by place in the row).
+  var CARDS = ["star", "balloon", "present", "fruit", "fish", "boat"], SWIPE_FIND = [3, 5, 1, 0];
   var LOOK = { point: "star", click: "balloon", double: "present", right: "box", drag: "fruit", middle: "link" };
   // The things to find while scrolling, and how far down the picture each one is.
   var FIND = [{ id: "fish", at: 0.52 }, { id: "crab", at: 0.93 }, { id: "boat", at: 0.3 }, { id: "bird", at: 0.03 }];
@@ -69,7 +86,10 @@
 
   function pointerPractice(el, opts) {
     var t = opts.t || function (k) { return k; };
-    var level = LEVELS.filter(function (l) { return l.id === opts.level; })[0] || LEVELS[0];
+    var touchSet = opts.set === "touch", levels = touchSet ? TOUCH_LEVELS : LEVELS;
+    var level = levels.filter(function (l) { return l.id === opts.level; })[0] || levels[0];
+    // Touch practice has its own words for what to do (tp.), and shares the rest (pp.).
+    function w(key) { return t((touchSet ? "tp." : "pp.") + key); }
     var device = opts.device || "mouse";
     var done = 0, misses = 0, stopped = false, target = null, menu = null, timers = [], lastKind = null;
     var arena = h("div", { "class": "pp pp-" + level.id, role: "application", "aria-roledescription": t("pp.arena") });
@@ -84,8 +104,10 @@
     }
     function taskText() {
       if (level.id === "scroll") return done < FIND.length ? t("pp.find_" + FIND[done].id) : "";
-      if (level.id === "mixed" && target) return t("pp.do_" + target.kind);
-      return t("pp.task_" + level.id);
+      if (level.id === "swipe") return done < SWIPE_FIND.length ? t("tp.find_swipe", { thing: t("pp.thing_" + CARDS[SWIPE_FIND[done]]) }) : "";
+      if (level.id === "pinch") return w(done % 2 ? "task_pinch_out" : "task_pinch_in");
+      if (level.id === "mixed" && target) return w("do_" + target.kind);
+      return w("task_" + level.id.replace("-", "_"));
     }
     function miss(said) {
       misses++;
@@ -132,9 +154,9 @@
       var look = LOOK[kind];
       var label = t("pp.thing_" + look);
       var kids = [h("span", { "class": "pp-pic", html: picture(look) })];
-      if (level.id === "mixed") kids.push(h("span", { "class": "pp-word", text: t("pp.do_" + kind) }));
+      if (level.id === "mixed") kids.push(h("span", { "class": "pp-word", text: w("do_" + kind) }));
       var node = h("button", { type: "button", "class": "pp-target pp-" + kind, "data-pp-target": kind,
-        "aria-label": level.id === "mixed" ? label + ": " + t("pp.do_" + kind) : label }, kids);
+        "aria-label": level.id === "mixed" ? label + ": " + w("do_" + kind) : label }, kids);
       // smaller as the learner gets going: from 5rem to 3.2rem
       var shrink = level.count > 1 ? done / (level.count - 1) : 0;
       node.style.fontSize = (5 - 1.8 * shrink) + "rem";
@@ -155,7 +177,8 @@
         if (e.button === 1) { e.preventDefault(); return; }       // the wheel: no auto-scrolling
         if (e.pointerType === "touch") tg.touch = true;
         if (kind === "point" && e.pointerType === "touch") { hit(); return; }
-        if (e.pointerType === "touch" && e.button === 0 && kind !== "drag") {
+        // Touch and hold: on a touch screen, and in touch practice with a mouse too (press and hold).
+        if ((e.pointerType === "touch" || touchSet) && e.button === 0 && kind !== "drag") {
           holdTimer = later(function () { holdTimer = null; tg.held = true; rightClick(tg); }, HOLD);
         }
         if (kind === "drag" && e.button === 0 && !e.ctrlKey) startDrag(tg, e);
@@ -185,12 +208,12 @@
           if (single !== null) return;              // the second click of a double-click: dblclick comes next
           single = later(function () {
             single = null;
-            if (target === tg) { wiggle(n); miss("pp.said_double"); }
+            if (target === tg) { wiggle(n); miss(touchSet ? "tp.said_double" : "pp.said_double"); }
           }, DOUBLE_WAIT);
           return;
         }
-        if (kind === "right") { miss("pp.said_right"); return; }
-        if (kind === "drag") { miss("pp.said_drag_hold"); return; }
+        if (kind === "right") { miss(touchSet ? "tp.said_hold" : "pp.said_right"); return; }
+        if (kind === "drag") { miss(touchSet ? "tp.said_drag_hold" : "pp.said_drag_hold"); return; }
       });
       n.addEventListener("dblclick", function (e) {
         e.preventDefault();
@@ -214,7 +237,7 @@
     // Another button than the one asked for.
     function wrong(kind) {
       if (kind === "point") return;
-      miss(level.id === "mixed" ? "pp.said_look" : "pp.said_left");
+      miss(level.id === "mixed" ? "pp.said_look" : touchSet ? "tp.said_no_hold" : "pp.said_left");
     }
     function wiggle(n) {
       n.classList.remove("pp-wiggle");
@@ -237,7 +260,7 @@
       var y = Math.min(r.top - a.top + r.height / 2, arena.clientHeight - menu.offsetHeight - 4);
       menu.style.left = Math.max(4, x) + "px";
       menu.style.top = Math.max(4, y) + "px";
-      report({ said: t("pp.said_menu"), good: null });
+      report({ said: w("said_menu"), good: null });
       var first = menu.querySelector("button");
       if (first && arena.contains(document.activeElement)) first.focus();
     }
@@ -248,7 +271,7 @@
     arena.addEventListener("contextmenu", function (e) { e.preventDefault(); });
     arena.addEventListener("click", function (e) {
       // A click on nothing: only a miss when it's the click level (the others are forgiving).
-      if (e.target === arena && level.id === "click" && !stopped && e.detail > 0) miss("pp.said_click");
+      if (e.target === arena && (level.id === "click" || level.id === "tap") && !stopped && e.detail > 0) miss(touchSet ? "tp.said_tap" : "pp.said_click");
     });
 
     // ------------------------------------------------------------- dragging into the basket
@@ -282,7 +305,7 @@
         if (inBasket(n)) { hit(); return; }
         n.style.left = left + "px";
         n.style.top = top + "px";
-        miss("pp.said_drag_miss");
+        miss(touchSet ? "tp.said_drag_miss" : "pp.said_drag_miss");
       }
       n.addEventListener("pointermove", move);
       n.addEventListener("pointerup", up);
@@ -323,15 +346,132 @@
       report();
     }
 
-    if (level.id === "scroll") scrollLevel(); else next();
+    // ------------------------------------------------------------- swiping through pictures
+
+    var swipeAt = 0;
+    function swipeLevel() {
+      var strip = h("div", { "class": "pp-strip" });
+      var box = h("div", { "class": "pp-swiper", tabindex: "0", role: "group", "aria-roledescription": t("tp.swiper") }, [strip]);
+      var dots = h("div", { "class": "pp-dots", "aria-hidden": "true" });
+      CARDS.forEach(function (c, i) {
+        strip.appendChild(h("div", { "class": "pp-card", "data-pp-card": c, role: "img", "aria-label": t("pp.thing_" + c), html: picture(c) }));
+        dots.appendChild(h("span"));
+      });
+      arena.appendChild(box);
+      arena.appendChild(dots);
+      function show() {
+        strip.style.transform = "translateX(" + (-100 * swipeAt) + "%)";
+        Array.prototype.forEach.call(dots.children, function (d, i) { d.className = i === swipeAt ? "pp-on" : ""; });
+        box.setAttribute("aria-label", t("tp.card_of", { thing: t("pp.thing_" + CARDS[swipeAt]), n: swipeAt + 1, total: CARDS.length }));
+      }
+      function move(by) {
+        var to = Math.max(0, Math.min(CARDS.length - 1, swipeAt + by));
+        if (to === swipeAt) { wiggle(box); return; }
+        swipeAt = to;
+        show();
+        if (!stopped && done < SWIPE_FIND.length && swipeAt === SWIPE_FIND[done]) {
+          done++;
+          if (done >= level.count) { finish(); return; }
+          report({ said: t("pp.found"), good: true });
+        }
+      }
+      box.addEventListener("pointerdown", function (e) {
+        var x0 = e.clientX, y0 = e.clientY;
+        function up(ev) {
+          window.removeEventListener("pointerup", up, true);
+          var dx = ev.clientX - x0, dy = ev.clientY - y0;
+          if (Math.abs(dx) >= 40 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1);
+        }
+        window.addEventListener("pointerup", up, true);
+      });
+      var wheelAt = 0;
+      box.addEventListener("wheel", function (e) {      // a touchpad's sideways swipe, or Shift and the wheel
+        var dx = e.deltaX || (e.shiftKey ? e.deltaY : 0);
+        if (!dx) return;
+        e.preventDefault();
+        var now = Date.now();
+        if (now - wheelAt < 400 || Math.abs(dx) < 15) return;
+        wheelAt = now;
+        move(dx > 0 ? 1 : -1);
+      }, { passive: false });
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
+      });
+      show();
+      report();
+    }
+
+    // ------------------------------------------------------------- pinching to zoom
+
+    var zoom = 1;
+    function pinchLevel() {
+      var pic = h("div", { "class": "pp-zoom-pic", html: picture("fish") });
+      var box = h("div", { "class": "pp-zoomer", tabindex: "0", role: "img", "aria-label": t("tp.zoomer") }, [pic]);
+      arena.appendChild(box);
+      function set(z) {
+        zoom = Math.max(0.6, Math.min(5, z));
+        pic.style.transform = "scale(" + zoom + ")";
+        if (stopped) return;
+        var wantIn = done % 2 === 0;
+        if ((wantIn && zoom >= 2.5) || (!wantIn && zoom <= 1.2)) {
+          done++;
+          if (done >= level.count) { finish(); return; }
+          report({ said: t("pp.good"), good: true });
+        }
+      }
+      var touches = {}, start = null;
+      function spread() {
+        var ps = Object.keys(touches).map(function (k) { return touches[k]; });
+        if (ps.length < 2) return null;
+        var dx = ps[0].x - ps[1].x, dy = ps[0].y - ps[1].y;
+        return Math.sqrt(dx * dx + dy * dy);
+      }
+      box.addEventListener("pointerdown", function (e) {
+        touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+        try { box.setPointerCapture(e.pointerId); } catch (err) { /* gone */ }
+        var d = spread();
+        if (d) start = { d: d, z: zoom };
+      });
+      box.addEventListener("pointermove", function (e) {
+        if (!touches[e.pointerId]) return;
+        touches[e.pointerId] = { x: e.clientX, y: e.clientY };
+        var d = spread();
+        if (d && start) set(start.z * d / start.d);
+      });
+      function lift(e) { delete touches[e.pointerId]; if (Object.keys(touches).length < 2) start = null; }
+      box.addEventListener("pointerup", lift);
+      box.addEventListener("pointercancel", lift);
+      // Ctrl and the wheel, which is also what a touchpad's pinch sends in most browsers
+      box.addEventListener("wheel", function (e) {
+        if (!e.ctrlKey) return;
+        e.preventDefault();
+        set(zoom * Math.exp(-e.deltaY * 0.01));
+      }, { passive: false });
+      box.addEventListener("gesturestart", function (e) { e.preventDefault(); start = { d: 1, z: zoom }; });   // Safari
+      box.addEventListener("gesturechange", function (e) { e.preventDefault(); if (start) set(start.z * e.scale); });
+      box.addEventListener("keydown", function (e) {
+        if (e.key === "+" || e.key === "=") { e.preventDefault(); set(zoom * 1.25); }
+        if (e.key === "-") { e.preventDefault(); set(zoom / 1.25); }
+      });
+      report();
+    }
+
+    if (level.id === "scroll") scrollLevel();
+    else if (level.id === "swipe") swipeLevel();
+    else if (level.id === "pinch") pinchLevel();
+    else next();
 
     return {
       el: arena,
       level: level.id,
       stop: function () { stopped = true; timers.forEach(clearTimeout); closeMenu(); },
-      state: function () { return { done: done, total: level.count, misses: misses, kind: target && target.kind }; }
+      state: function () {
+        return { done: done, total: level.count, misses: misses, kind: target && target.kind, level: level.id,
+                 swipe: { at: swipeAt, find: SWIPE_FIND[done] }, zoom: zoom };
+      }
     };
   }
 
-  window.PointerPractice = { start: pointerPractice, LEVELS: LEVELS };
+  window.PointerPractice = { start: pointerPractice, LEVELS: LEVELS, TOUCH_LEVELS: TOUCH_LEVELS };
 })();

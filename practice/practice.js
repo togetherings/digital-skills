@@ -1,14 +1,15 @@
 /*
-  Faya Digital Skills: Mouse and touchpad practice (the package whose config says practice: "pointer").
-  The game itself is PointerPractice (practice/pointer-practice.js), which other games can use too; this page asks what the learner
-  points with, lists the levels with their best, explains each level for that device, and keeps the scores: each
-  level is a scoreboard ("pointer-click" ...). Finishing the last level, All together, completes it in Kolibri.
-  The learner's answer (mouse, touchpad, or both) is in the save.
+  Faya Digital Skills: Mouse and touchpad practice (the package whose config says practice: "pointer"), and Touch
+  practice (practice: "touch"). The game itself is PointerPractice (practice/pointer-practice.js), which other games
+  can use too; this page lists the levels with their best, explains each level, and keeps the scores: each level is
+  a scoreboard ("pointer-click", "touch-tap" ...). Finishing the last level, All together, completes it in Kolibri.
+  Mouse and touchpad practice asks what the learner points with, and keeps the answer (mouse, touchpad, or both) in
+  the save, so the tips are for that; it's easy to change, above the levels.
 */
 (function () {
   "use strict";
   var t = EduGame.t;
-  var LEVELS = PointerPractice.LEVELS;
+  var LEVELS = PointerPractice.LEVELS, set = "pointer";
   function $(id) { return document.getElementById(id); }
 
   var device = null, results = {}, level = null, round = null, last = null;
@@ -23,7 +24,7 @@
     ["pp-ask", "pp-levels", "pp-play", "pp-done"].forEach(function (s) { $(s).hidden = s !== id; });
     document.body.setAttribute("data-screen", id);
   }
-  function board(id) { return "pointer-" + id; }
+  function board(id) { return set + "-" + id; }
   function best(id) { var r = results[board(id)]; return r && r.score !== undefined && r.score !== null ? r.score : null; }
 
   // ------------------------------------------------------------------ what do you point with?
@@ -46,8 +47,9 @@
   function showLevels() {
     stop();
     show("pp-levels");
-    $("pp-you-use").textContent = touchOnly ? t("pp.touch_only") : t("pp.for_" + device);
-    $("pp-change").hidden = touchOnly;
+    $("pp-levels-title").textContent = t(set === "touch" ? "tp.levels_title" : "pp.levels_title");
+    $("pp-you-use").textContent = set === "touch" ? t(touchOnly ? "tp.about" : "tp.about_mouse") : touchOnly ? t("pp.touch_only") : t("pp.for_" + device);
+    $("pp-change").hidden = touchOnly || set === "touch";
     var list = $("pp-list");
     list.innerHTML = "";
     LEVELS.forEach(function (l, i) {
@@ -58,7 +60,7 @@
       btn.className = "pp-level";
       btn.setAttribute("data-level", l.id);
       var name = document.createElement("strong");
-      name.textContent = (i + 1) + ". " + t("pp.level_" + l.id);
+      name.textContent = (i + 1) + ". " + levelName(l.id);
       var sub = document.createElement("span");
       sub.textContent = (l.extra ? t("pp.extra") + " " : "") + (b !== null ? t("pp.best", { score: b }) : t("pp.not_yet"));
       btn.appendChild(name);
@@ -72,7 +74,9 @@
 
   // ------------------------------------------------------------------ a level
 
+  function levelName(id) { return t((set === "touch" ? "tp.level_" : "pp.level_") + id.replace("-", "_")); }
   function howText(id) {
+    if (set === "touch") return t("tp.how_" + id.replace("-", "_"));
     var mouse = t("pp.how_" + id + "_mouse"), pad = t("pp.how_" + id + "_touchpad");
     if (device === "both") return mouse === pad ? mouse : mouse + "\n\n" + pad;
     return t("pp.how_" + id + "_" + device);
@@ -90,13 +94,13 @@
     stop();
     level = l;
     show("pp-play");
-    $("pp-level-name").textContent = t("pp.level_" + l.id);
+    $("pp-level-name").textContent = levelName(l.id);
     paragraphs($("pp-how"), howText(l.id));
     $("pp-said").textContent = "";
     $("pp-said").className = "pp-said";
     EduGame.start({ board: board(l.id) }).then(function () {
       round = PointerPractice.start($("pp-arena"), {
-        t: t, level: l.id, device: device,
+        t: t, level: l.id, device: device, set: set === "touch" ? "touch" : "pointer",
         onProgress: progress,
         onDone: finish
       });
@@ -135,12 +139,12 @@
   function showDone() {
     if (!last) return;
     var s = Math.round(last.seconds), time = Math.floor(s / 60) + ":" + ("0" + s % 60).slice(-2);
-    $("pp-result").textContent = t("pp.result", { level: t("pp.level_" + last.level) });
+    $("pp-result").textContent = t("pp.result", { level: levelName(last.level) });
     $("pp-result-detail").textContent = t("pp.result_detail", { score: last.score, time: time, n: last.misses });
     $("pp-new-best").hidden = !last.newBest;
     var nxt = nextLevel();
     $("pp-next").hidden = !nxt;
-    if (nxt) $("pp-next").textContent = t("pp.next_level", { level: t("pp.level_" + nxt.id) });
+    if (nxt) $("pp-next").textContent = t("pp.next_level", { level: levelName(nxt.id) });
   }
   $("pp-next").addEventListener("click", function () { var n = nextLevel(); if (n) play(n); });
   $("pp-again").addEventListener("click", function () { play(LEVELS.filter(function (l) { return l.id === last.level; })[0]); });
@@ -152,8 +156,15 @@
   // ------------------------------------------------------------------ start, and a new language
 
   window.DSPractice = {
-    start: function (info) {
+    start: function (info, which) {
       results = info.results || {};
+      if (which === "touch") {
+        set = "touch";
+        LEVELS = PointerPractice.TOUCH_LEVELS;
+        device = "touch";
+        showLevels();
+        return;
+      }
       var saved = info.save && info.save.pointer;
       device = touchOnly ? "touch" : saved || null;
       if (device) showLevels(); else ask();

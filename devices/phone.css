@@ -169,6 +169,58 @@
 .egd-phone .egd-mark { display: flex; flex-direction: column; padding: 0.6rem 0.8rem; border-radius: 0.8rem; border: 1px solid var(--egd-line) !important; }
 .egd-phone .egd-mark span { font-size: 0.8rem; color: var(--egd-muted); }
 
+/* Browser, with real web pages: the address bar, the tabs, the menu, and the link menu */
+.egd-phone .egd-webapp { position: relative; }
+.egd-phone .egd-web-bar { display: flex; align-items: center; gap: 0.05rem; padding: 0.3rem 0.2rem; }
+.egd-phone .egd-web-bar .egd-icon-btn { width: 2.1rem; height: 2.3rem; }
+.egd-phone .egd-web-bar .egd-icon-btn svg { width: 1.3rem; height: 1.3rem; }
+.egd-phone .egd-addr-box { display: flex; align-items: center; gap: 0.3rem; flex: 1; min-width: 0; min-height: 2.3rem; padding: 0 0.5rem; border-radius: 1.2rem; background: var(--egd-tile); }
+.egd-phone .egd-addr-label { flex: none; font-size: 0.72rem; font-weight: 700; color: var(--egd-warn); }
+.egd-phone .egd-addr-field { flex: 1; min-width: 0; padding: 0.3rem 0; border: 0; background: transparent; color: var(--egd-text); font: inherit; font-size: 0.88rem; outline: none; }
+.egd-phone .egd-tabs-btn { position: relative; }
+.egd-phone .egd-tabs-n { position: absolute; top: 0; left: 0; right: 0; bottom: 0; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
+.egd-phone .egd-web { padding: 0.7rem 0.8rem 1.5rem; font-size: 0.92rem; line-height: 1.45; }
+.egd-phone .egd-web-page h1 { margin: 0.1rem 0 0.5rem !important; font-size: 1.35rem; font-weight: 500; font-family: Georgia, "Times New Roman", serif; }
+.egd-phone .egd-web-page h2 { margin: 0.9rem 0 0.4rem !important; padding-bottom: 0.2rem; border-bottom: 1px solid var(--egd-line); font-size: 1.12rem; font-weight: 500; font-family: Georgia, "Times New Roman", serif; }
+.egd-phone .egd-web-page h3 { margin: 0.7rem 0 0.3rem !important; font-size: 1rem; }
+.egd-phone .egd-web-page p { margin: 0.3rem 0 0.6rem !important; }
+.egd-phone .egd-web-page ul, .egd-phone .egd-web-page ol { margin: 0.3rem 0 0.6rem; padding-left: 1.4rem; }
+.egd-phone .egd-web-page [data-href] { color: var(--egd-accent); text-decoration: underline; cursor: pointer; -webkit-touch-callout: none; }
+.egd-phone .egd-web-page img { max-width: 100%; height: auto; }
+.egd-phone .egd-web-page table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; margin: 0.5rem 0; font-size: 0.8rem; }
+.egd-phone .egd-web-page th, .egd-phone .egd-web-page td { padding: 0.2rem 0.35rem; vertical-align: top; text-align: left; }
+.egd-phone .egd-web-page .wikitable th, .egd-phone .egd-web-page .wikitable td { border: 1px solid var(--egd-line); }
+.egd-phone .egd-web-page .infobox, .egd-phone .egd-web-page .thumb, .egd-phone .egd-web-page figure { margin: 0.4rem 0 0.8rem; border: 1px solid var(--egd-line); font-size: 0.8rem; }
+.egd-phone .egd-web-page .references { font-size: 0.8rem; }
+.egd-phone .egd-web-page footer { margin-top: 1.4rem; padding-top: 0.5rem; border-top: 1px solid var(--egd-line); font-size: 0.75rem; color: var(--egd-muted); }
+.egd-phone .egd-web-page input, .egd-phone .egd-web-page textarea { padding: 0.3rem 0.4rem; border: 1px solid var(--egd-line); border-radius: 0.3rem; background: var(--egd-bg); color: var(--egd-text); }
+.egd-phone .egd-web-page button { padding: 0.35rem 0.9rem; border-radius: 0.3rem; background: var(--egd-accent); color: var(--egd-on-accent); }
+.egd-phone .egd-web-missing { padding-top: 2rem; text-align: center; }
+.egd-phone .egd-web-missing-icon svg { width: 3rem; height: 3rem; margin: 0 auto; color: var(--egd-muted); }
+.egd-phone .egd-web-missing p { color: var(--egd-muted); margin: 0.4rem 0 !important; }
+.egd-phone .egd-menu-wrap { position: absolute; top: 0; right: 0; bottom: 0; left: 0; z-index: 4; }
+.egd-phone .egd-menu-scrim { position: absolute; top: 0; right: 0; bottom: 0; left: 0; width: 100%; }
+.egd-phone .egd-sheet-wrap .egd-menu-scrim { background: #0008 !important; }
+.egd-phone .egd-menu { position: absolute; top: 0.4rem; right: 0.4rem; display: flex; flex-direction: column; min-width: 11rem; padding: 0.3rem 0;
+  border-radius: 0.8rem; background: var(--egd-surface); border: 1px solid var(--egd-line); box-shadow: 0 4px 14px #0006; }
+.egd-phone .egd-menu-item { padding: 0.7rem 1rem !important; font-size: 0.95rem; }
+.egd-phone .egd-menu-item:disabled { color: var(--egd-muted); cursor: default; }
+.egd-phone .egd-menu-item:active { background: var(--egd-them) !important; }
+.egd-phone .egd-sheet { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-direction: column; padding: 0.6rem 0 0.8rem;
+  border-radius: 1.2rem 1.2rem 0 0; background: var(--egd-surface); color: var(--egd-text); }
+.egd-phone .egd-sheet-title { padding: 0.3rem 1rem 0.6rem; font-size: 0.8rem; color: var(--egd-muted); overflow-wrap: anywhere; border-bottom: 1px solid var(--egd-line); }
+.egd-phone .egd-toast { position: absolute; left: 1rem; right: 1rem; bottom: 1rem; z-index: 3; padding: 0.6rem 0.9rem; border-radius: 0.6rem; background: #303033; color: #fff; font-size: 0.85rem; }
+.egd-phone .egd-tabs-head { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 0.8rem; }
+.egd-phone .egd-tabs-head h2 { font-size: 1.1rem; font-weight: 600; }
+.egd-phone .egd-tabs-new { display: flex; align-items: center; gap: 0.3rem; padding: 0.45rem 0.8rem !important; border-radius: 1.2rem; background: var(--egd-accent) !important; color: var(--egd-on-accent) !important; font-weight: 600; font-size: 0.9rem; }
+.egd-phone .egd-tabs-new svg { width: 1.1rem; height: 1.1rem; }
+.egd-phone .egd-tab-cards { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; padding: 0 0.8rem 1rem; }
+.egd-phone .egd-tab-card { display: flex; align-items: center; gap: 0.3rem; padding-right: 0.3rem; border-radius: 0.9rem; border: 1px solid var(--egd-line); background: var(--egd-surface); }
+.egd-phone .egd-tab-card.egd-on { border: 2px solid var(--egd-accent); }
+.egd-phone .egd-tab-card-body { display: flex; flex-direction: column; flex: 1; min-width: 0; padding: 0.7rem 0.8rem !important; }
+.egd-phone .egd-tab-card-body strong, .egd-phone .egd-tab-card-body span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.egd-phone .egd-tab-card-body span { font-size: 0.8rem; color: var(--egd-muted); }
+
 /* Faya Pay and plain apps */
 .egd-phone .egd-balance { display: flex; flex-direction: column; margin: 0.3rem 0.8rem; padding: 1rem; border-radius: 1rem; background: var(--egd-accent); color: var(--egd-on-accent); }
 .egd-phone .egd-balance strong { font-size: 1.6rem; }

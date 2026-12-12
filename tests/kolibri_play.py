@@ -15,18 +15,20 @@ the game: finish the round last, and read what you need before then.
 
 # What a learner who knows the lesson does next: the task's own "Show me" hint (read without pressing Show me, so
 # it still counts), or the right answer to a question. A hint is a target, or { target, action, text, enter, by,
-# to, at } for what to do with it (devices/README.md). "over" once the task is done.
+# to, at } for what to do with it (devices/README.md). "over" once the task is done. It works for a Learn page's
+# tasks and for the check's.
 NEXT = """(() => {
-  var it = dsGame.item();
-  if (!it || !document.getElementById('after').hidden) return 'over';
-  if (it.ask) return JSON.stringify({ sel: it.ask.right === 'scam' ? '#answer-scam' : '#answer-safe' });
-  var box = dsGame.lesson().device === 'desktop' ? '#pc' : '#phone';
-  var h = it.hint(dsGame.device().state());
+  var it = dsGame.item(), learn = dsGame.phase() === 'learn';
+  if (!it || dsGame.over()) return 'over';
+  if (it.ask) return JSON.stringify({ sel: (learn ? '#try-' : '#answer-') + it.ask.right });
+  var box = dsGame.kind() === 'desktop' ? '#pc' : '#phone';
+  var h = it.hint(dsGame.device().state(), dsGame.kind());
   if (typeof h === 'string') h = { target: h };
   h.sel = box + ' [data-target="' + h.target + '"]';
   if (h.to) h.to = box + ' [data-target="' + h.to + '"]';
   return JSON.stringify(h);
 })()"""
+LEARN = "!document.getElementById('learn').hidden"
 WORK = "!document.getElementById('work').hidden"
 DONE = "!document.getElementById('done').hidden"
 
@@ -47,6 +49,13 @@ def act(game, h):
             target.click(button="right")
     elif action == "ctrl-click":
         target.click(modifiers=["Control"])
+    elif action == "hold":                   # touch and hold: press, wait, and let go
+        target.scroll_into_view_if_needed()
+        box = target.bounding_box()
+        game.page.mouse.move(box["x"] + min(box["width"] / 2, 20), box["y"] + box["height"] / 2)
+        game.page.mouse.down()
+        game.page.wait_for_timeout(750)
+        game.page.mouse.up()
     elif action == "type":
         target.click()
         target.fill(h["text"])
@@ -68,7 +77,8 @@ def act(game, h):
 
 
 def do_task(game):
-    """Does the task on screen the right way, and returns what the game said."""
+    """Does the task on screen the right way (on a Learn page, or in the check), and returns what the game said."""
+    learn = game.js("dsGame.phase() === 'learn'")
     for _ in range(40):
         h = game.js(NEXT)
         if h == "over":
@@ -76,8 +86,27 @@ def do_task(game):
         act(game, h)
         game.page.wait_for_timeout(80)
     else:
-        game.check(False, "the task got done: %s" % game.text("#task"))
-    return game.text("#feedback")
+        game.check(False, "the task got done: %s" % game.text("#try-task" if learn else "#task"))
+    return game.text("#try-feedback" if learn else "#feedback")
+
+
+def do_learn(game, each_page=None):
+    """Goes through every Learn page, doing its tasks the right way, and on to the check. each_page(game, n) runs
+    as each page opens. Returns how many pages there were."""
+    pages = 0
+    while game.js(LEARN):
+        pages += 1
+        if each_page:
+            each_page(game, pages)
+        while game.js("dsGame.item() !== null"):
+            said = do_task(game)
+            game.check(said.startswith("✓"), "page %d: %s: %s" % (pages, game.text("#try-task"), said))
+            if game.js("document.getElementById('try-next').hidden"):
+                break
+            game.click("#try-next")
+        game.click("#learn-next")
+        game.page.wait_for_timeout(50)
+    return pages
 
 
 def do_check(game):
@@ -94,7 +123,7 @@ def do_check(game):
         game.wait_for(DONE + " || document.getElementById('after').hidden")
 
 
-# ---------------------------------------------------------------- Mouse and touchpad practice
+# ---------------------------------------------------------------- Mouse and touchpad practice, and touch practice
 
 PRACTICE = "!document.getElementById('practice').hidden"
 STARTED = PRACTICE + " || !document.getElementById('learn').hidden"
@@ -140,6 +169,25 @@ def play_level(game, level):
         if state is None or state["done"] >= state["total"]:
             game.page.wait_for_timeout(200)
             continue
+        if level == "swipe":                     # drag sideways across the picture, towards the one to find
+            box = game.frame.locator("#pp-arena .pp-swiper").bounding_box()
+            left = state["swipe"]["at"] < state["swipe"]["find"]
+            y = box["y"] + box["height"] / 2
+            x0, x1 = (box["x"] + box["width"] * 0.75, box["x"] + box["width"] * 0.25)
+            game.page.mouse.move(x0 if left else x1, y)
+            game.page.mouse.down()
+            game.page.mouse.move(x1 if left else x0, y, steps=6)
+            game.page.mouse.up()
+            game.page.wait_for_timeout(150)
+            continue
+        if level == "pinch":                     # Ctrl and the wheel, as a touchpad's pinch sends it
+            box = game.frame.locator("#pp-arena .pp-zoomer").bounding_box()
+            game.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
+            game.page.keyboard.down("Control")
+            game.page.mouse.wheel(0, -60 if state["done"] % 2 == 0 else 60)
+            game.page.keyboard.up("Control")
+            game.page.wait_for_timeout(80)
+            continue
         if level == "scroll":
             box = game.frame.locator("#pp-arena .pp-scroller").bounding_box()
             game.page.mouse.move(box["x"] + box["width"] / 2, box["y"] + box["height"] / 2)
@@ -161,15 +209,18 @@ def play_level(game, level):
 
 
 def practice_first_visit(game):
-    game.check(game.wait_for("!document.getElementById('pp-ask').hidden"), "it asks what the learner uses")
-    game.click("#pp-use-mouse")
+    if game.js("EduGame.config.package.config.practice") == "touch":        # touch practice asks nothing first
+        game.check(game.wait_for("!document.getElementById('pp-levels').hidden"), "touch practice opens on its levels")
+    else:
+        game.check(game.wait_for("!document.getElementById('pp-ask').hidden"), "it asks what the learner uses")
+        game.click("#pp-use-mouse")
     said = play_level(game, "mixed")
     game.check("100%" in said, "All together, right the first time: %s" % said)
     game.expect_complete = True       # finishing All together completes it
 
 
 def practice_came_back(game):
-    game.check(game.wait_for("!document.getElementById('pp-levels').hidden"), "it remembers the mouse: straight to the levels")
+    game.check(game.wait_for("!document.getElementById('pp-levels').hidden"), "straight to the levels (it remembers the mouse)")
     best = game.text(".pp-level[data-level=mixed] span")
     game.check("Best: 100%" in best, "came back with: %s" % best)
 

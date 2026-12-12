@@ -6,7 +6,7 @@ libraries, nothing loaded from other servers, so it works offline, in Kolibri's 
 phones. It lives in Faya Digital Skills for now, and will move to a repository of its own (`edugame-devices`) when a
 second game uses it. Nothing here knows about the lessons.
 
-Version 0.3.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
+Version 0.4.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
 
 ## Using it
 
@@ -16,6 +16,7 @@ Version 0.3.0 (`EdugameDevices.version`). MIT licence; the icons are our own.
 <script src="devices/icons.js"></script>          <!-- first: icons, EdugameDevices.h, and the version -->
 <script src="devices/phone.js"></script>
 <script src="devices/apps/messages.js"></script>   <!-- the apps the lesson needs -->
+<script src="devices/web.js"></script>            <!-- for real web pages in Browser -->
 <script src="devices/apps/browser.js"></script>
 <script src="devices/apps/settings.js"></script>
 <script src="devices/apps/pay.js"></script>
@@ -59,6 +60,7 @@ What's on the phone. Everything is optional; the words in it are already in the 
   messages: { threads: [{ id, name, unread, messages: [{ me, text, time, link: { label, url } }] }] },
   browser: { bookmarks: [url], pages: { url: { title, secure, blocks: [{ h }, { p }, { note }, { warn },
              { link, to }, { button, id, to }, { field, id, secret }] } } },
+           // or, with no pages, real web pages from opts.web: { home, insecure, start, shortcuts } (below)
   pay: { balance: "KL 412", items: [{ text, amount, time }] }
 }
 ```
@@ -73,7 +75,7 @@ What's on the phone. Everything is optional; the words in it are already in the 
 | `drawer.open`, `app.open` `{app, from}`, `app.close` `{app}`, `recents.clear` | apps; `from` is `home`, `recents`, `notification` or `setup` |
 | `setting.change` `{key, value, from}` | `from` is `tile` (quick settings) or `settings` |
 | `message.open`, `message.send` `{text}`, `message.delete` `{thread}`, `link.tap` `{url}` | Messages |
-| `page.open` `{url, found}`, `page.type` `{url, id}`, `page.button` `{url, id, filled}` | Browser |
+| `page.open` `{url, found}`, `page.type` `{url, id}`, `page.button` `{url, id, filled}` | Browser, with made-up pages (with real ones: as the computer's browser, below, and `tabs.open`, `menu.open`, `link.menu` `{url}`) |
 | `settings.page` `{page}`, `pay.open` | Settings, Faya Pay |
 
 ## Targets
@@ -183,10 +185,19 @@ files, bin }`. `contextMenu` says what the open right-click menu is for: `deskto
 `cancel`, `save`, `empty`, `delete`, `dont-save`), `files-back`, `files-up`, `files-path`, `files-main`,
 `files-new-folder`, `files-empty-bin`, `place:<Home|Documents|Pictures|Downloads|@bin>`, `item:<name>`,
 `bin-item:<name>`, `rename`, `note-text`, `notes-new`, `notes-save`, `save-name`, `bg:<colour>`, `toggle:dark`.
-A lesson's hint can say what to do with its target too: `{ target, action: "double" | "right" | "type" | "drag",
-text, enter, to, by }`; the ring goes round the target.
+A lesson's hint can say what to do with its target too: `{ target, action: "double" | "right" | "type" | "drag" |
+"ctrl-click" | "hold", text, enter, to, by }`; the ring goes round the target, on the phone and on the computer.
 
 ### The web browser
+
+The phone's Browser (`devices/apps/browser.js`) shows the same pages when the scenario gives it no made-up pages:
+the address bar at the top, Home, the tabs button (a square with the number of tabs; it opens the list of tabs, with
+New tab and each tab's ×), and the menu (Forward, Reload, New tab). The phone's Back button goes back a page, and
+touch and hold on a link (or a right-click) opens its menu: Open link in new tab, Open link. Give the phone
+`opts.web` too. Its events are the computer browser's (below); `state().appState` is the same as the computer's
+`state().apps.browser`, with `view` (`page` or `tabs`), `menu`, and `linkMenu` (the link whose menu is open). Its
+targets are the computer browser's, and `tabs-button`, `browser-menu`, `menu:forward`, `menu:reload`, and
+`menu:new-tab`; the phone's own `nav:back` is Back.
 
 `devices/web.js` and `devices/apps/desktop-browser.js` give the computer a browser: tabs, Back, Forward, Reload,
 Home, and the address bar, with a lock or "Not secure". Links open in the same tab, or in a new one with a middle
@@ -224,7 +235,7 @@ Targets: `tab:<n>`, `tab-close:<n>`, `tab-new`, `browser-back`, `browser-forward
 
 ### Apps
 
-`files` (with `bin`, which opens Files at the Bin), `browser`, `notes`, `photos`, `settings`, and the games `plenty-heaps` and
+`files` (with `bin`, which opens Files at the Trash), `browser`, `notes`, `photos`, `settings`, and the games `plenty-heaps` and
 `bobo-na-mi`. Another game adds its own with `EdugameDevices.registerDesktopApp({ id, name, icon, color, width,
 height, open(ctx, args) })`; `ctx` has `t`, `h`, `icon`, `bindItem` (clicks, double-clicks, and right-clicks done
 any way), `fs`, `settings()`, `set`, `emit`, `render`, `open`, `menu(x, y, for, items)`, `dialog({ text, field,
