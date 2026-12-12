@@ -2,8 +2,9 @@
 
 **[Play it](https://togetherings.github.io/digital-skills/)** · [Download Faya Digital Skills](https://github.com/togetherings/digital-skills/releases/latest)
 
-Lessons for using phones and computers, on a pretend phone that works like a real Android phone: unlocking it, the
-three buttons, the notification panel, and spotting scams. Made for learners in West Africa, but not for one country
+Lessons for using phones and computers, on a pretend phone that works like a real Android phone and a pretend
+computer: first steps on each, files and folders, using a web browser, and spotting scams, with practice games for
+touch screens and for a mouse or touchpad. Made for learners in West Africa, but not for one country
 or one syllabus.
 
 A Scored Game made with [Edugame Kit](https://github.com/togetherings/edugame-kit): one zip works in Kolibri
@@ -12,17 +13,24 @@ systems, and unzipped on RACHEL.
 
 ## How it plays
 
-Each lesson is a package (its own zip in Kolibri), in three parts: **Learn** (short pages, with the phone beside them
-to try things on), **Practise** (tasks with "Show me", which rings what to tap next), and **Check** (scored: 80%
-passes). A task in the check counts when it's done without Show me, without skipping, and without the mistake it
-watches for, like tapping a scam link.
+Each lesson is a package (its own zip in Kolibri), in two parts. **Learn**: short pages, each with its own tasks to
+try right there on the phone or computer beside it ("Show me" rings what to tap next), so nothing is forgotten
+between learning a thing and trying it. Then the **Check** (scored: 80% passes). A task in the check counts when
+it's done without Show me, without skipping, and without the mistake it watches for, like tapping a scam link.
+
+Lessons about what's the same on a phone and a computer (Using the internet, and later Staying safe) work on
+either: the lesson shows which one it's on at the top of each page ("Learn it on: A phone / A computer"), starts
+on the phone on a touch screen and on the computer otherwise, and keeps the learner's choice in that lesson's save.
+Kolibri and Moodle keep each lesson's save apart, so each lesson guesses again; the choice is always in view to
+change.
 
 | Lesson | Group | What it teaches |
 | --- | --- | --- |
+| Touch practice | Using a phone | A game, not a lesson: tap, double tap, touch and hold, drag, scroll, swipe, pinch to zoom (an extra), and all together |
 | Phone first steps | Using a phone | Unlock with a PIN, open apps, all apps, Back, Home, Recent apps, the notification panel and quick settings, Settings |
-| Computer first steps | Using a computer | The desktop, double-clicking, the app menu, the taskbar, windows (minimise, maximise, restore, move, close), the mouse's buttons (middle click, and Ctrl+click), and the desktop's right-click menu |
-| Files and folders | Using a computer | Folders and places, Back and Up, new folders, renaming, moving (dragging, cut and paste), the Bin, and saving a note |
-| Using a browser | Using a computer | Web addresses, links, Back and Forward, the address bar, secure and not secure pages, and tabs, on real pages from Wikipedia (Vikidia in French) and an Internet-in-a-Box home page |
+| Computer first steps | Using a computer | The desktop, double-clicking, the app menu, the taskbar, windows (minimize, maximize, restore, move, close), the mouse's buttons (middle click, and Ctrl+click), and the desktop's right-click menu |
+| Files and folders | Using a computer | Folders and places, Back and Up, new folders, renaming, moving (dragging, cut and paste), the Trash, and saving a note |
+| Using a browser | Using the internet | On a phone or a computer: web addresses, links, Back and Forward, the address bar, secure and not secure pages, and tabs (touch and hold, middle click, or Ctrl+click for a new tab), on real pages from Wikipedia (Vikidia in French) and an Internet-in-a-Box home page |
 | Mouse and touchpad practice | Using a computer | A game, not a lesson: point, click, double-click, right-click, drag, scroll, middle-click (an extra), and all together |
 | Scam or not? | Staying safe | Signs of a scam in messages and web pages, deleting one without tapping its link, checking in the real app |
 
@@ -34,8 +42,14 @@ Each level is a scoreboard (how much went right the first time, and the time); f
 On a touch screen it says so, and taps, double taps, and touch and hold work. The game is in `practice/`, and needs
 nothing else, so other games can use it too.
 
+**Touch practice** is the same game for touch screens (`set: "touch"`, words under `tp.`). It asks nothing first.
+A mouse works too, so it can be tried on a computer: a click is a tap, pressing and holding the button (or a
+right-click) is touch and hold, dragging sideways swipes, and Ctrl and the wheel (or a touchpad's pinch) zoom.
+
 Companies and services on the devices are made up (Faya ones); real websites whose real pages we show keep their
-real names (Wikipedia, Wiktionary, Vikidia, Internet-in-a-Box). Everything else on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
+real names (Wikipedia, Wiktionary, Vikidia, Internet-in-a-Box). Words for things on the devices follow the most
+common names worldwide (Flashlight, Trash, Minimize), and lessons say where other devices use other names (the
+torch, the Recycle Bin). Everything else on the phone is made up: Faya brands (Faya Mobile, Faya Pay ...), our own games (Plenty Heaps, Bobo na
 Mi), West African first names, phone numbers with 555 in them, and the kola (KL), a made-up currency.
 
 ## Real web pages

@@ -12,12 +12,31 @@
 <body data-screen="learn">
   <main class="layout" id="lessons">
     <div class="panel">
-      <!-- Learn: one short page at a time, with the phone beside it to try things on. -->
+      <!-- Learn: one short page at a time, with tasks to try right there on the phone or computer beside it. -->
       <section id="learn" hidden>
         <p class="phase-name"><span data-t="phase.learn">Learn</span> · <span id="learn-progress"></span></p>
         <h1 class="lesson-title" id="learn-title"></h1>
         <p class="muted small-text" id="learn-best"></p>
+        <div class="device-choice" id="device-choice" role="group" aria-labelledby="device-choice-label" hidden>
+          <span id="device-choice-label" data-t="learn_on">Learn it on:</span>
+          <button type="button" class="choice" id="use-phone" aria-pressed="false" data-t="device.phone">A phone</button>
+          <button type="button" class="choice" id="use-desktop" aria-pressed="false" data-t="device.desktop">A computer</button>
+        </div>
         <div class="learn-text" id="learn-text" tabindex="-1"></div>
+        <div class="try-box" id="try-box" hidden>
+          <p class="try-head"><strong data-t="try_it">Try it</strong> <span class="muted" id="try-progress"></span></p>
+          <p class="task" id="try-task" tabindex="-1"></p>
+          <div class="answers" id="try-answers" hidden>
+            <button type="button" id="try-scam" data-t="answer.scam">Scam</button>
+            <button type="button" id="try-safe" data-t="answer.safe">Safe</button>
+          </div>
+          <div class="buttons task-buttons">
+            <button type="button" class="quiet small" id="try-show" data-t="show_me">Show me</button>
+            <button type="button" class="small" id="try-next" data-t="try_next" hidden>Next task</button>
+          </div>
+          <p class="feedback" id="try-feedback" role="status"></p>
+          <p class="why" id="try-why"></p>
+        </div>
         <p class="muted small-text" id="learn-note"></p>
         <div class="buttons">
           <button type="button" class="quiet" id="learn-back" data-t="back">Back</button>
@@ -29,7 +48,7 @@
         </p>
       </section>
 
-      <!-- Try (practice, not scored) and Check (scored): a task to do on the phone, or a question about it. -->
+      <!-- Check (scored): a task to do on the phone or computer, or a question about it. -->
       <section id="work" hidden>
         <div class="bar">
           <span class="phase-name"><span id="phase"></span> · <span id="progress"></span></span>
@@ -37,6 +56,7 @@
         </div>
         <p class="muted small-text about" id="phase-about"></p>
         <h1 class="lesson-title about" id="lesson-title"></h1>
+        <p class="muted small-text" id="work-device"></p>
         <p class="task" id="task" tabindex="-1"></p>
         <div class="answers" id="answers" hidden>
           <button type="button" id="answer-scam" data-t="answer.scam">Scam</button>
@@ -71,7 +91,7 @@
     <div class="pc-box" id="pc-box" hidden><div id="pc"></div></div>
   </main>
 
-  <!-- Mouse and touchpad practice: a package of its own (config practice: "pointer"). -->
+  <!-- Mouse and touchpad practice, and Touch practice: packages of their own (config practice: "pointer" or "touch"). -->
   <main class="practice" id="practice" hidden>
     <section id="pp-ask" hidden>
       <h1 id="pp-ask-title" tabindex="-1" data-t="pp.ask_title">What do you use to point and click?</h1>

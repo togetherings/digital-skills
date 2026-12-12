@@ -1,7 +1,7 @@
 /*
   Edugame Devices: a pretend Android phone for lessons.
 
-    var phone = EdugameDevices.phone(element, { t: words, scenario: {...} });
+    var phone = EdugameDevices.phone(element, { t: words, scenario: {...}, web: pages });   // web: devices/web.js
     phone.on(function (event, state) { ... });    // every tap that does something
     phone.highlight(function (state) { return "nav:home"; });   // "show me": a ring round what to tap
     phone.reset(scenario);                         // start again
@@ -459,6 +459,7 @@
       Array.prototype.forEach.call(root.querySelectorAll(".egd-glow"), function (el) { el.classList.remove("egd-glow"); });
       if (!hint) return;
       var target = typeof hint === "function" ? hint(state()) : hint;
+      if (target && typeof target === "object") target = target.target;      // { target, action }: what to do with it
       if (!target) return;
       var el = root.querySelector('[data-target="' + target + '"]');
       if (el) {
@@ -484,7 +485,8 @@
         open: openApp,
         dialog: showDialog,
         say: say,
-        scenario: sc
+        scenario: sc,
+        web: opts.web || null          // the pages the Browser can show (devices/web.js)
       };
     }
 

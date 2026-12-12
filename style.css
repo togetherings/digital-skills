@@ -43,6 +43,7 @@ body[data-screen=done] .buttons { justify-content: center; }
   /* While doing a task, keep the task short so the phone fits under it. */
   body[data-screen=work] .about { display: none; }
   body[data-screen=work] .buttons { margin-top: .4rem; }
+  body[data-screen=learn] .learn-text p { margin: .3rem 0; }
   .feedback:empty, .marks:empty { display: none; }
   .learn-text p { margin: .4rem 0; }
 }
@@ -68,6 +69,18 @@ body[data-screen=done] .buttons { justify-content: center; }
 .why { margin: .2rem 0; }
 .why:empty { display: none; }
 .marks { font-size: 1.1rem; letter-spacing: .15rem; min-height: 1.2rem; margin: .3rem 0; }
+/* Each Learn page's tasks, under its words */
+.try-box { margin: .8rem 0; padding: .6rem .9rem .7rem; border: 2px solid var(--line); border-left: 6px solid var(--accent); border-radius: 10px; background: var(--card); }
+.try-head { margin: 0; display: flex; gap: .6rem; align-items: baseline; }
+.try-box .task { margin: .3rem 0; font-size: 1.05rem; }
+.try-box .buttons { margin-top: .3rem; }
+.try-box .feedback { min-height: 0; }
+/* An "either" lesson: which device to learn it on, always in view */
+.device-choice { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: .4rem 0 .2rem; }
+.device-choice span { font-weight: 600; font-size: .95rem; }
+button.choice { padding: .3rem .8rem; font-size: .95rem; min-width: 0; background: transparent; color: var(--accent); }
+button.choice.on { background: var(--accent); color: var(--on-accent); }
+button.choice.on::before { content: "✓ "; }
 .result { font-size: 1.8rem; font-weight: 700; margin: 2rem 0 .5rem; }
 
 /* Mouse and touchpad practice */
